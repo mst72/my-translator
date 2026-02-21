@@ -3,6 +3,7 @@ import Foundation
 @MainActor @Observable
 final class AIService {
     private let client = DIALClient()
+    private let debug = DebugLogService.shared
 
     var isTranslating = false
     var isGeneratingExercises = false
@@ -34,24 +35,39 @@ final class AIService {
             ChatMessage(role: "user", content: text)
         ]
 
-        let responseText = try await client.chatCompletion(
-            endpoint: endpoint,
-            apiKey: apiKey,
-            model: model,
-            messages: messages,
-            temperature: Constants.AI.translationTemperature,
-            maxTokens: Constants.AI.maxTranslationTokens,
-            jsonMode: true
-        )
+        debug.log("Translating: \"\(text.prefix(80))\" (\(sourceLanguage) → \(targetLanguage))", level: .request)
+        debug.log("Model: \(model), JSON mode: true, temp: \(Constants.AI.translationTemperature)", level: .info)
+
+        let responseText: String
+        do {
+            responseText = try await client.chatCompletion(
+                endpoint: endpoint,
+                apiKey: apiKey,
+                model: model,
+                messages: messages,
+                temperature: Constants.AI.translationTemperature,
+                maxTokens: Constants.AI.maxTranslationTokens,
+                jsonMode: true
+            )
+        } catch {
+            debug.log("API error: \(error.localizedDescription)", level: .error)
+            throw error
+        }
+
+        debug.log("Raw response (\(responseText.count) chars):\n\(responseText.prefix(500))", level: .response)
 
         guard let data = responseText.data(using: .utf8) else {
+            debug.log("Invalid UTF-8 in response", level: .error)
             throw DIALError.decodingError("Invalid UTF-8 response")
         }
 
         do {
-            return try JSONDecoder().decode(TranslationResponse.self, from: data)
+            let result = try JSONDecoder().decode(TranslationResponse.self, from: data)
+            debug.log("Parsed OK: translation=\"\(result.translation.prefix(60))\", interlinear=\(result.interlinear?.count ?? 0), morphology=\(result.morphology?.count ?? 0), grammar=\(result.grammar_rules?.count ?? 0)", level: .info)
+            return result
         } catch {
-            throw DIALError.decodingError("JSON parse failed: \(error.localizedDescription)")
+            debug.log("JSON decode error: \(error)", level: .error)
+            throw DIALError.decodingError("Parse error. Raw: \(String(responseText.prefix(500)))")
         }
     }
 
@@ -74,6 +90,8 @@ final class AIService {
 
         var allMessages = [ChatMessage(role: "system", content: systemPrompt)]
         allMessages.append(contentsOf: messages)
+
+        debug.log("Discussion stream: \(messages.count) messages", level: .request)
 
         return client.streamChatCompletion(
             endpoint: endpoint,
@@ -108,6 +126,8 @@ final class AIService {
             ChatMessage(role: "user", content: "Generate exercises for: \(words.joined(separator: ", "))")
         ]
 
+        debug.log("Generating exercises for: \(words.joined(separator: ", "))", level: .request)
+
         let responseText = try await client.chatCompletion(
             endpoint: endpoint,
             apiKey: apiKey,
@@ -117,6 +137,8 @@ final class AIService {
             maxTokens: Constants.AI.maxExerciseTokens,
             jsonMode: true
         )
+
+        debug.log("Exercise response (\(responseText.count) chars):\n\(responseText.prefix(300))", level: .response)
 
         guard let data = responseText.data(using: .utf8) else {
             throw DIALError.decodingError("Invalid UTF-8 response")

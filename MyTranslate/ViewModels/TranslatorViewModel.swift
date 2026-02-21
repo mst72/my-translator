@@ -59,8 +59,8 @@ final class TranslatorViewModel {
             if let items = response.interlinear {
                 record.interlinear = items.map {
                     InterlinearWord(
-                        source: $0.source,
-                        translation: $0.translation,
+                        source: $0.source ?? "",
+                        translation: $0.translation ?? "",
                         partOfSpeech: $0.part_of_speech
                     )
                 }
@@ -72,10 +72,10 @@ final class TranslatorViewModel {
             if let items = response.morphology {
                 for item in items {
                     let entry = MorphologyEntry(
-                        word: item.word,
-                        lemma: item.lemma,
-                        partOfSpeech: item.part_of_speech,
-                        morphFeatures: item.features ?? "",
+                        word: item.word ?? "",
+                        lemma: item.lemma ?? "",
+                        partOfSpeech: item.part_of_speech ?? "",
+                        morphFeatures: item.features?.stringValue ?? "",
                         translation: item.translation ?? "",
                         notes: item.notes ?? ""
                     )
@@ -88,10 +88,10 @@ final class TranslatorViewModel {
             if let items = response.grammar_rules {
                 for item in items {
                     let rule = GrammarRule(
-                        title: item.title,
-                        explanation: item.explanation,
-                        examples: item.examples ?? "",
-                        relatedWords: item.related_words ?? ""
+                        title: item.title ?? "",
+                        explanation: item.explanation ?? "",
+                        examples: item.examples?.stringValue ?? "",
+                        relatedWords: item.related_words?.stringValue ?? ""
                     )
                     rule.translationRecord = record
                     modelContext.insert(rule)
