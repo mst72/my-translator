@@ -1,0 +1,87 @@
+import Foundation
+import SwiftData
+
+@MainActor @Observable
+final class SettingsViewModel {
+    var apiKey = ""
+    var endpoint = Constants.DIAL.defaultEndpoint
+    var model = Constants.DIAL.defaultModel
+    var sourceLanguageCode = "en"
+    var targetLanguageCode = "ru"
+    var ttsEnabled = true
+    var ttsRate: Float = 0.5
+    var isTesting = false
+    var testResult: String?
+
+    func loadSettings(modelContext: ModelContext) {
+        let descriptor = FetchDescriptor<UserSettings>()
+        if let settings = try? modelContext.fetch(descriptor).first {
+            apiKey = settings.apiKey
+            endpoint = settings.endpoint
+            model = settings.model
+            sourceLanguageCode = settings.sourceLanguageCode
+            targetLanguageCode = settings.targetLanguageCode
+            ttsEnabled = settings.ttsEnabled
+            ttsRate = settings.ttsRate
+        }
+    }
+
+    func saveSettings(modelContext: ModelContext) {
+        let descriptor = FetchDescriptor<UserSettings>()
+        let settings: UserSettings
+
+        if let existing = try? modelContext.fetch(descriptor).first {
+            settings = existing
+        } else {
+            settings = UserSettings()
+            modelContext.insert(settings)
+        }
+
+        settings.apiKey = apiKey
+        settings.endpoint = endpoint
+        settings.model = model
+        settings.sourceLanguageCode = sourceLanguageCode
+        settings.targetLanguageCode = targetLanguageCode
+        settings.ttsEnabled = ttsEnabled
+        settings.ttsRate = ttsRate
+        try? modelContext.save()
+    }
+
+    func testConnection() async {
+        isTesting = true
+        testResult = nil
+
+        let client = DIALClient()
+        let messages = [
+            ChatMessage(role: "user", content: "Say 'Connection successful' in exactly those words.")
+        ]
+
+        do {
+            let result = try await client.chatCompletion(
+                endpoint: endpoint,
+                apiKey: apiKey,
+                model: model,
+                messages: messages,
+                temperature: 0,
+                maxTokens: 50,
+                jsonMode: false
+            )
+            testResult = "Connected! Response: \(result.prefix(100))"
+        } catch {
+            testResult = "Failed: \(error.localizedDescription)"
+        }
+
+        isTesting = false
+    }
+
+    func getSettings(modelContext: ModelContext) -> UserSettings {
+        let descriptor = FetchDescriptor<UserSettings>()
+        if let existing = try? modelContext.fetch(descriptor).first {
+            return existing
+        }
+        let settings = UserSettings()
+        modelContext.insert(settings)
+        try? modelContext.save()
+        return settings
+    }
+}
