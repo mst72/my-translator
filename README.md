@@ -4,7 +4,7 @@ Native macOS translator app with AI-powered linguistic analysis, spaced repetiti
 
 ## Features
 
-- **AI Translation** — powered by DIAL API (Azure OpenAI-compatible) with structured JSON responses
+- **AI Translation** — powered by [EPAM AI DIAL](https://github.com/epam/ai-dial) (OpenAI-compatible) with structured JSON responses
 - **Interlinear View** — word-by-word breakdown with part-of-speech tags; click any word to save it to vocabulary
 - **Morphological Analysis** — lemma, features, and translation for each word
 - **Grammar Rules** — contextual grammar explanations extracted from translations
@@ -49,7 +49,7 @@ Or open `MyTranslate.xcodeproj` in Xcode and run with Cmd+R.
 | UI | SwiftUI (macOS 15+) |
 | Persistence | SwiftData |
 | Architecture | MVVM with @Observable |
-| AI Backend | DIAL API via custom URLSession client |
+| AI Backend | [EPAM AI DIAL](https://github.com/epam/ai-dial) via custom URLSession client |
 | SRS | [swift-fsrs](https://github.com/4rays/swift-fsrs) (FSRS v5) |
 | TTS | AVSpeechSynthesizer |
 | NLP | Apple NaturalLanguage framework |
