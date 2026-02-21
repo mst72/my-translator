@@ -10,9 +10,18 @@ struct InterlinearView: View {
     var body: some View {
         ScrollView {
             if let words = record.interlinear, !words.isEmpty {
-                FlowLayout(spacing: 4) {
-                    ForEach(words) { word in
-                        wordChip(word)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        Text("Click a word to add it to vocabulary")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                        Spacer()
+                    }
+
+                    FlowLayout(spacing: 4) {
+                        ForEach(words) { word in
+                            wordChip(word)
+                        }
                     }
                 }
                 .padding()
@@ -27,32 +36,51 @@ struct InterlinearView: View {
     }
 
     private func wordChip(_ word: InterlinearWord) -> some View {
-        VStack(spacing: 2) {
-            Text(word.source)
-                .font(.system(.body, design: .serif))
-                .fontWeight(.medium)
-            Text(word.translation)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-            if let pos = word.partOfSpeech, !pos.isEmpty {
-                Text(pos)
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-                    .italic()
+        let isHovered = hoveredWord == word.source
+
+        return Button {
+            viewModel.addToVocabulary(
+                word: word.source,
+                translation: word.translation,
+                context: record.sourceText,
+                modelContext: modelContext
+            )
+        } label: {
+            VStack(spacing: 2) {
+                HStack(spacing: 2) {
+                    Text(word.source)
+                        .font(.system(.body, design: .serif))
+                        .fontWeight(.medium)
+                    if isHovered {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.tint)
+                    }
+                }
+                Text(word.translation)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if let pos = word.partOfSpeech, !pos.isEmpty {
+                    Text(pos)
+                        .font(.caption2)
+                        .foregroundStyle(.tertiary)
+                        .italic()
+                }
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(isHovered ? Color.accentColor.opacity(0.15) : Color.clear)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 6)
+                    .strokeBorder(.separator, lineWidth: 0.5)
+            )
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
-        .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(hoveredWord == word.source ? Color.accentColor.opacity(0.15) : Color.clear)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 6)
-                .strokeBorder(.separator, lineWidth: 0.5)
-        )
-        .onHover { isHovered in
-            hoveredWord = isHovered ? word.source : nil
+        .buttonStyle(.plain)
+        .onHover { hovered in
+            hoveredWord = hovered ? word.source : nil
         }
         .contextMenu {
             Button("Add to Vocabulary") {

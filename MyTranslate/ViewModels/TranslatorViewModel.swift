@@ -11,6 +11,8 @@ final class TranslatorViewModel {
     var error: String?
     var currentRecord: TranslationRecord?
     var selectedTab = 0 // 0=translation, 1=interlinear, 2=morphology, 3=grammar
+    var detectedLanguageCode: String?
+    var addedToVocabularyWord: String?
 
     private let aiService = AIService()
     private let languageService = LanguageService.shared
@@ -19,16 +21,31 @@ final class TranslatorViewModel {
         !sourceText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && !isTranslating
     }
 
+    var detectedLanguageName: String? {
+        guard let code = detectedLanguageCode,
+              code != sourceLanguageCode else { return nil }
+        return languageService.languageName(for: code)
+    }
+
+    func updateDetectedLanguage() {
+        let text = sourceText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard text.count >= 5 else {
+            detectedLanguageCode = nil
+            return
+        }
+        detectedLanguageCode = languageService.detectLanguage(text)
+    }
+
+    func applyDetectedLanguage() {
+        guard let code = detectedLanguageCode else { return }
+        sourceLanguageCode = code
+        detectedLanguageCode = nil
+    }
+
     func translate(settings: UserSettings, modelContext: ModelContext) async {
         guard canTranslate else { return }
         isTranslating = true
         error = nil
-
-        // Auto-detect language
-        if let detected = languageService.detectLanguage(sourceText),
-           detected != targetLanguageCode {
-            sourceLanguageCode = detected
-        }
 
         let sourceName = languageService.languageName(for: sourceLanguageCode)
         let targetName = languageService.languageName(for: targetLanguageCode)
@@ -136,5 +153,13 @@ final class TranslatorViewModel {
         card.translationRecord = currentRecord
         modelContext.insert(card)
         try? modelContext.save()
+
+        addedToVocabularyWord = word
+        Task {
+            try? await Task.sleep(for: .seconds(2))
+            if addedToVocabularyWord == word {
+                addedToVocabularyWord = nil
+            }
+        }
     }
 }

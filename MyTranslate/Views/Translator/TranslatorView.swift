@@ -29,6 +29,9 @@ struct TranslatorView: View {
                         .padding(8)
                         .background(.background.secondary)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .onChange(of: viewModel.sourceText) {
+                            viewModel.updateDetectedLanguage()
+                        }
                     HStack {
                         Button {
                             TTSService.shared.speak(
@@ -88,13 +91,19 @@ struct TranslatorView: View {
             }
             .frame(minHeight: 200)
 
-            // Translate button
+            // Status bar: error / vocab feedback / translate button
             HStack {
                 if viewModel.isTranslating {
                     ProgressView()
                         .controlSize(.small)
                     Text("Translating...")
                         .foregroundStyle(.secondary)
+                } else if let word = viewModel.addedToVocabularyWord {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundStyle(.green)
+                    Text("\"\(word)\" added to vocabulary")
+                        .foregroundStyle(.green)
+                        .font(.caption)
                 } else if let error = viewModel.error {
                     Image(systemName: "exclamationmark.triangle")
                         .foregroundStyle(.red)
@@ -140,6 +149,23 @@ struct TranslatorView: View {
                 }
             }
             .frame(width: 200)
+
+            // Detected language hint
+            if let detected = viewModel.detectedLanguageName {
+                Button {
+                    withAnimation { viewModel.applyDetectedLanguage() }
+                } label: {
+                    HStack(spacing: 3) {
+                        Image(systemName: "sparkle")
+                            .font(.caption2)
+                        Text(detected + "?")
+                            .font(.caption)
+                    }
+                    .foregroundStyle(.orange)
+                }
+                .buttonStyle(.borderless)
+                .help("Detected: \(detected). Click to apply.")
+            }
 
             Button {
                 viewModel.swapLanguages()

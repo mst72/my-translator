@@ -189,6 +189,7 @@ actor DIALClient {
 
     private nonisolated func cleanJSONWrapper(_ content: String) -> String {
         var cleaned = content.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Strip markdown code fences
         if cleaned.hasPrefix("```json") {
             cleaned = String(cleaned.dropFirst(7))
         } else if cleaned.hasPrefix("```") {
@@ -197,7 +198,15 @@ actor DIALClient {
         if cleaned.hasSuffix("```") {
             cleaned = String(cleaned.dropLast(3))
         }
-        return cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
+        cleaned = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // Extract outermost JSON object { ... }
+        if let start = cleaned.firstIndex(of: "{"),
+           let end = cleaned.lastIndex(of: "}") {
+            cleaned = String(cleaned[start...end])
+        }
+
+        return cleaned
     }
 }
 
