@@ -41,6 +41,7 @@ final class DiscussionViewModel {
         // Start streaming
         isStreaming = true
         streamingContent = ""
+        let apiKey = KeychainService.shared.readOrLegacy(settings.apiKey)
 
         let stream = aiService.discussionStream(
             messages: chatMessages,
@@ -49,7 +50,7 @@ final class DiscussionViewModel {
             sourceLanguage: LanguageService.shared.languageName(for: record.sourceLanguage),
             targetLanguage: LanguageService.shared.languageName(for: record.targetLanguage),
             endpoint: settings.endpoint,
-            apiKey: settings.apiKey,
+            apiKey: apiKey,
             model: settings.model,
             provider: settings.aiProvider
         )

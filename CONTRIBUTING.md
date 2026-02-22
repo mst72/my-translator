@@ -1,0 +1,34 @@
+# Contributing
+
+## Workflow
+
+1. Create a feature branch from `main`:
+   ```bash
+   git checkout -b feature/short-description
+   ```
+2. Make focused changes with clear commit messages.
+3. Open a pull request with problem statement, solution, and test notes.
+
+Direct commits to `main` are blocked by `.githooks/pre-commit`.
+
+## Local Setup
+
+Requirements:
+- macOS 15+
+- Xcode 16+
+
+Build:
+```bash
+xcodebuild -project MyTranslate.xcodeproj -scheme MyTranslate -configuration Debug build
+```
+
+## Coding Guidelines
+
+- Keep changes small and scoped to the issue.
+- Follow existing SwiftUI + MVVM patterns in the project.
+- Do not commit secrets, API keys, or local environment files.
+- Prefer provider-agnostic defaults in public docs and code.
+
+## Security
+
+If you find a vulnerability, follow `SECURITY.md` instead of opening a public issue.

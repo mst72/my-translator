@@ -16,14 +16,14 @@ Two goals:
 ## Security Fixes
 
 ### Constants.swift
-- `defaultEndpoint`: `"https://ai-proxy.lab.epam.com"` → `""`
+- `defaultEndpoint`: `"<internal>"` → `""`
 - `defaultModel`: `"claude-sonnet-4-5@20250929"` → `"gpt-4o"`
 
 ### DebugLogService.swift
 - `isEnabled`: `true` → `#if DEBUG true #else false #endif`
 
 ### DIALClient.swift (networkError message)
-- Remove "Make sure VPN is connected" — reveals EPAM VPN requirement to public users
+- Remove "Make sure VPN is connected" — deployment-specific / corporate detail
 
 ---
 
@@ -40,7 +40,7 @@ Two goals:
 **Modified files:**
 - `UserSettings.swift` — add `provider: String` field (String for SwiftData compatibility)
 - `AIService.swift` — factory method to create correct client based on provider
-- `Constants.swift` — remove EPAM-specific values
+- `Constants.swift` — remove deployment-specific values
 - `DebugLogService.swift` — Release guard for logging
 
 ### Provider Configuration

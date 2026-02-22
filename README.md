@@ -25,20 +25,26 @@ Native macOS translator app with AI-powered linguistic analysis, spaced repetiti
 ## Build & Install
 
 ```bash
-# Build release
-xcodebuild -project MyTranslate.xcodeproj -scheme MyTranslate -configuration Release -derivedDataPath build
+# One-command release install to /Applications
+./scripts/install_release.sh
 
-# Install to Applications (launch via Spotlight)
-cp -R build/Build/Products/Release/MyTranslate.app /Applications/
+# Optional: custom install location
+./scripts/install_release.sh --install-dir /tmp/MyApps --no-open
 ```
 
-Or open `MyTranslate.xcodeproj` in Xcode and run with Cmd+R.
+Or build manually in Xcode / CLI and copy `build/Build/Products/Release/MyTranslate.app`.
 
 ## Setup
 
 1. Launch the app
 2. Go to **Settings** in the sidebar
 3. Choose your AI provider from the dropdown
+
+## Security & Privacy Notes
+
+- Your API key is stored in macOS Keychain; app settings and history are stored locally via SwiftData.
+- Translation text is sent to the selected AI provider’s API endpoint.
+- For long-lived credentials, prefer provider keys with scope limits and regular rotation.
 
 ## AI Provider Configuration
 
@@ -50,7 +56,7 @@ The app supports five providers. Select one in Settings — the endpoint and def
 | **Gemini** | `gemini-2.5-flash` | Requires API key from [aistudio.google.com](https://aistudio.google.com) |
 | **Anthropic** | `claude-opus-4-6` | Requires API key from [console.anthropic.com](https://console.anthropic.com) |
 | **Ollama** | `llama3.2` | No key needed — run [Ollama](https://ollama.com) locally (`ollama pull llama3.2`) |
-| **DIAL** | _(custom)_ | [EPAM AI DIAL](https://github.com/epam/ai-dial) proxy — requires corporate VPN and custom endpoint |
+| **DIAL** | _(custom)_ | OpenAI-compatible proxy — requires a custom endpoint (some deployments may require VPN); example: [AI DIAL](https://github.com/epam/ai-dial) |
 
 You can override the model name in Settings to use any model your provider supports (e.g. `gpt-4o-mini`, `gemini-2.0-flash`, `claude-sonnet-4-6`).
 
@@ -100,3 +106,7 @@ MyTranslate/
 | Cmd+Return | Translate |
 | Space | Flip flashcard |
 | 1-4 | Rate flashcard (Again/Hard/Good/Easy) |
+
+## Contributing
+
+See `CONTRIBUTING.md` for development workflow and PR expectations.

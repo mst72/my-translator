@@ -15,7 +15,7 @@
 After each task, run this to confirm no regressions:
 
 ```bash
-cd /Users/a_marmuzevich/work/prj.mal.all/my-translator
+cd /path/to/my-translator
 xcodebuild -project MyTranslate.xcodeproj -scheme MyTranslate -configuration Debug build 2>&1 | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" | tail -20
 ```
 
@@ -129,7 +129,7 @@ git add MyTranslate/Utilities/Constants.swift \
         MyTranslate/Services/DIALClient.swift \
         MyTranslate/ViewModels/SettingsViewModel.swift \
         MyTranslate/Models/UserSettings.swift
-git commit -m "fix: apply security audit — clear EPAM defaults, disable debug log in Release, remove VPN message"
+git commit -m "fix: apply security audit — clear internal defaults, disable debug log in Release, remove VPN hint"
 ```
 
 ---
@@ -1274,7 +1274,7 @@ struct SettingsView: View {
 The backward-compat typealias file is no longer needed:
 
 ```bash
-rm /Users/a_marmuzevich/work/prj.mal.all/my-translator/MyTranslate/Services/DIALClient.swift
+rm MyTranslate/Services/DIALClient.swift
 ```
 
 Then remove the file from the Xcode project. In Xcode: right-click `DIALClient.swift` → Delete → Move to Trash.

@@ -31,6 +31,7 @@ final class ExerciseViewModel {
     ) async {
         isGenerating = true
         error = nil
+        let apiKey = KeychainService.shared.readOrLegacy(settings.apiKey)
 
         do {
             let response = try await aiService.generateExercises(
@@ -38,7 +39,7 @@ final class ExerciseViewModel {
                 sourceLanguage: LanguageService.shared.languageName(for: sourceLanguage),
                 targetLanguage: LanguageService.shared.languageName(for: targetLanguage),
                 endpoint: settings.endpoint,
-                apiKey: settings.apiKey,
+                apiKey: apiKey,
                 model: settings.model,
                 provider: settings.aiProvider
             )
