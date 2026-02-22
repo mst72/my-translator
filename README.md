@@ -50,7 +50,7 @@ The app supports five providers. Select one in Settings — the endpoint and def
 | **Gemini** | `gemini-2.5-flash` | Requires API key from [aistudio.google.com](https://aistudio.google.com) |
 | **Anthropic** | `claude-opus-4-6` | Requires API key from [console.anthropic.com](https://console.anthropic.com) |
 | **Ollama** | `llama3.2` | No key needed — run [Ollama](https://ollama.com) locally (`ollama pull llama3.2`) |
-| **DIAL** | _(custom)_ | EPAM AI DIAL proxy — requires corporate VPN and custom endpoint |
+| **DIAL** | _(custom)_ | [EPAM AI DIAL](https://github.com/epam/ai-dial) proxy — requires corporate VPN and custom endpoint |
 
 You can override the model name in Settings to use any model your provider supports (e.g. `gpt-4o-mini`, `gemini-2.0-flash`, `claude-sonnet-4-6`).
 
