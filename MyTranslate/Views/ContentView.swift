@@ -22,6 +22,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 }
 
 struct ContentView: View {
+    @Environment(\.modelContext) private var modelContext
     @State private var selectedItem: SidebarItem? = .translator
     @State private var translatorVM = TranslatorViewModel()
     @State private var vocabularyVM = VocabularyViewModel()
@@ -31,6 +32,16 @@ struct ContentView: View {
     @State private var showDebugPanel = false
 
     private var debugLog: DebugLogService { .shared }
+
+    private var appVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+    }
+
+    private var providerLabel: String {
+        let model = settingsVM.model
+        guard !model.isEmpty else { return settingsVM.provider.displayName }
+        return "\(settingsVM.provider.displayName) · \(model)"
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -65,7 +76,14 @@ struct ContentView: View {
             }
         }
         .frame(minWidth: 800, minHeight: 600)
+        .navigationTitle("MyTranslate (v\(appVersion))")
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(providerLabel)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .help("AI provider and model — change in Settings")
+            }
             ToolbarItem(placement: .automatic) {
                 Button {
                     withAnimation { showDebugPanel.toggle() }
@@ -77,6 +95,7 @@ struct ContentView: View {
             }
         }
         .onAppear {
+            settingsVM.loadSettings(modelContext: modelContext)
             #if DEBUG
             showDebugPanel = true
             debugLog.isEnabled = true

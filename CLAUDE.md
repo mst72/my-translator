@@ -42,6 +42,9 @@ MyTranslate/
 └── Utilities/                    # FlowLayout, Constants
 ```
 
+## Version
+Current: `0.1.0` (set via `MARKETING_VERSION` in project.pbxproj — shown in window title and About panel).
+
 ## Build & Run
 ```bash
 xcodebuild -project MyTranslate.xcodeproj -scheme MyTranslate -configuration Debug build

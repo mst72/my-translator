@@ -23,7 +23,7 @@ enum AIProvider: String, CaseIterable, Codable {
         switch self {
         case .dial:       return ""
         case .openAI:     return "gpt-4o"
-        case .gemini:     return "gemini-2.0-flash"
+        case .gemini:     return "gemini-2.5-flash"
         case .ollama:     return "llama3.2"
         case .anthropic:  return "claude-opus-4-6"
         }
