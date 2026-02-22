@@ -6,6 +6,7 @@ final class SettingsViewModel {
     var apiKey = ""
     var endpoint = Constants.AI.defaultEndpoint
     var model = Constants.AI.defaultModel
+    var provider: AIProvider = .openAI
     var sourceLanguageCode = "en"
     var targetLanguageCode = "ru"
     var ttsEnabled = true
@@ -19,6 +20,7 @@ final class SettingsViewModel {
             apiKey = settings.apiKey
             endpoint = settings.endpoint
             model = settings.model
+            provider = settings.aiProvider
             sourceLanguageCode = settings.sourceLanguageCode
             targetLanguageCode = settings.targetLanguageCode
             ttsEnabled = settings.ttsEnabled
@@ -40,6 +42,7 @@ final class SettingsViewModel {
         settings.apiKey = apiKey
         settings.endpoint = endpoint
         settings.model = model
+        settings.provider = provider.rawValue
         settings.sourceLanguageCode = sourceLanguageCode
         settings.targetLanguageCode = targetLanguageCode
         settings.ttsEnabled = ttsEnabled
@@ -47,11 +50,24 @@ final class SettingsViewModel {
         try? modelContext.save()
     }
 
+    /// Called when user picks a different provider — auto-fills endpoint and model defaults.
+    func applyProviderDefaults() {
+        endpoint = provider.defaultEndpoint
+        model = provider.defaultModel
+    }
+
     func testConnection() async {
         isTesting = true
         testResult = nil
 
-        let client = DIALClient()
+        let client: any AIClientProtocol
+        switch provider {
+        case .anthropic:
+            client = AnthropicClient()
+        default:
+            client = OpenAICompatibleClient(provider: provider)
+        }
+
         let messages = [
             ChatMessage(role: "user", content: "Say 'Connection successful' in exactly those words.")
         ]

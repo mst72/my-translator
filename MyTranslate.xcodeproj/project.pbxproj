@@ -16,7 +16,6 @@
 		AA000007 /* ReviewRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000007; };
 		AA000008 /* Exercise.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000008; };
 		AA000009 /* UserSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000009; };
-		AA00000A /* DIALClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000A; };
 		AA00000B /* AIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000B; };
 		AA00000C /* AIPrompts.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000C; };
 		AA00000D /* AIResponseModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00000D; };
@@ -67,7 +66,6 @@
 		BB000007 /* ReviewRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewRecord.swift; sourceTree = "<group>"; };
 		BB000008 /* Exercise.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Exercise.swift; sourceTree = "<group>"; };
 		BB000009 /* UserSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserSettings.swift; sourceTree = "<group>"; };
-		BB00000A /* DIALClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DIALClient.swift; sourceTree = "<group>"; };
 		BB00000B /* AIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIService.swift; sourceTree = "<group>"; };
 		BB00000C /* AIPrompts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIPrompts.swift; sourceTree = "<group>"; };
 		BB00000D /* AIResponseModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIResponseModels.swift; sourceTree = "<group>"; };
@@ -168,7 +166,6 @@
 		GG000005 /* Services */ = {
 			isa = PBXGroup;
 			children = (
-				BB00000A /* DIALClient.swift */,
 				BB00000B /* AIService.swift */,
 				BB00000C /* AIPrompts.swift */,
 				BB00000D /* AIResponseModels.swift */,
@@ -369,7 +366,6 @@
 				AA000007 /* ReviewRecord.swift in Sources */,
 				AA000008 /* Exercise.swift in Sources */,
 				AA000009 /* UserSettings.swift in Sources */,
-				AA00000A /* DIALClient.swift in Sources */,
 				AA00000B /* AIService.swift in Sources */,
 				AA00000C /* AIPrompts.swift in Sources */,
 				AA00000D /* AIResponseModels.swift in Sources */,

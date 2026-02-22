@@ -9,7 +9,16 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("DIAL API") {
+            Section("AI Provider") {
+                Picker("Provider", selection: $viewModel.provider) {
+                    ForEach(AIProvider.allCases, id: \.self) { p in
+                        Text(p.displayName).tag(p)
+                    }
+                }
+                .onChange(of: viewModel.provider) {
+                    viewModel.applyProviderDefaults()
+                }
+
                 SecureField("API Key", text: $viewModel.apiKey)
                 TextField("Endpoint", text: $viewModel.endpoint)
                 TextField("Model", text: $viewModel.model)
@@ -18,7 +27,7 @@ struct SettingsView: View {
                     Button("Test Connection") {
                         Task { await viewModel.testConnection() }
                     }
-                    .disabled(viewModel.apiKey.isEmpty || viewModel.isTesting)
+                    .disabled((viewModel.apiKey.isEmpty && viewModel.provider != .ollama) || viewModel.isTesting)
 
                     if viewModel.isTesting {
                         ProgressView()
