@@ -2,12 +2,24 @@ import Foundation
 
 @MainActor @Observable
 final class AIService {
-    private let client = DIALClient()
     private let debug = DebugLogService.shared
 
     var isTranslating = false
     var isGeneratingExercises = false
     var error: String?
+
+    // MARK: - Factory
+
+    private func makeClient(for provider: AIProvider) -> any AIClientProtocol {
+        switch provider {
+        case .anthropic:
+            return AnthropicClient()
+        default:
+            return OpenAICompatibleClient(provider: provider)
+        }
+    }
+
+    // MARK: - Public API
 
     func translate(
         text: String,
@@ -16,6 +28,7 @@ final class AIService {
         endpoint: String,
         apiKey: String,
         model: String,
+        provider: AIProvider,
         includeMorphology: Bool = true,
         includeGrammar: Bool = true
     ) async throws -> TranslationResponse {
@@ -36,11 +49,11 @@ final class AIService {
         ]
 
         debug.log("Translating: \"\(text.prefix(80))\" (\(sourceLanguage) → \(targetLanguage))", level: .request)
-        debug.log("Model: \(model), JSON mode: true, temp: \(Constants.AI.translationTemperature)", level: .info)
+        debug.log("Provider: \(provider.displayName), Model: \(model), JSON mode: true", level: .info)
 
         let responseText: String
         do {
-            responseText = try await client.chatCompletion(
+            responseText = try await makeClient(for: provider).chatCompletion(
                 endpoint: endpoint,
                 apiKey: apiKey,
                 model: model,
@@ -58,16 +71,16 @@ final class AIService {
 
         guard let data = responseText.data(using: .utf8) else {
             debug.log("Invalid UTF-8 in response", level: .error)
-            throw DIALError.decodingError("Invalid UTF-8 response")
+            throw AIClientError.decodingError("Invalid UTF-8 response")
         }
 
         do {
             let result = try JSONDecoder().decode(TranslationResponse.self, from: data)
-            debug.log("Parsed OK: translation=\"\(result.translation.prefix(60))\", interlinear=\(result.interlinear?.count ?? 0), morphology=\(result.morphology?.count ?? 0), grammar=\(result.grammar_rules?.count ?? 0)", level: .info)
+            debug.log("Parsed OK: translation=\"\(result.translation.prefix(60))\"", level: .info)
             return result
         } catch {
             debug.log("JSON decode error: \(error)", level: .error)
-            throw DIALError.decodingError("Parse error. Raw: \(String(responseText.prefix(500)))")
+            throw AIClientError.decodingError("Parse error. Raw: \(String(responseText.prefix(500)))")
         }
     }
 
@@ -79,7 +92,8 @@ final class AIService {
         targetLanguage: String,
         endpoint: String,
         apiKey: String,
-        model: String
+        model: String,
+        provider: AIProvider
     ) -> AsyncThrowingStream<String, Error> {
         let systemPrompt = AIPrompts.discussionSystem(
             sourceText: sourceText,
@@ -91,9 +105,9 @@ final class AIService {
         var allMessages = [ChatMessage(role: "system", content: systemPrompt)]
         allMessages.append(contentsOf: messages)
 
-        debug.log("Discussion stream: \(messages.count) messages", level: .request)
+        debug.log("Discussion stream: \(messages.count) messages, provider: \(provider.displayName)", level: .request)
 
-        return client.streamChatCompletion(
+        return makeClient(for: provider).streamChatCompletion(
             endpoint: endpoint,
             apiKey: apiKey,
             model: model,
@@ -109,7 +123,8 @@ final class AIService {
         targetLanguage: String,
         endpoint: String,
         apiKey: String,
-        model: String
+        model: String,
+        provider: AIProvider
     ) async throws -> ExerciseSetResponse {
         isGeneratingExercises = true
         error = nil
@@ -126,9 +141,9 @@ final class AIService {
             ChatMessage(role: "user", content: "Generate exercises for: \(words.joined(separator: ", "))")
         ]
 
-        debug.log("Generating exercises for: \(words.joined(separator: ", "))", level: .request)
+        debug.log("Generating exercises for: \(words.joined(separator: ", ")), provider: \(provider.displayName)", level: .request)
 
-        let responseText = try await client.chatCompletion(
+        let responseText = try await makeClient(for: provider).chatCompletion(
             endpoint: endpoint,
             apiKey: apiKey,
             model: model,
@@ -141,7 +156,7 @@ final class AIService {
         debug.log("Exercise response (\(responseText.count) chars):\n\(responseText.prefix(300))", level: .response)
 
         guard let data = responseText.data(using: .utf8) else {
-            throw DIALError.decodingError("Invalid UTF-8 response")
+            throw AIClientError.decodingError("Invalid UTF-8 response")
         }
 
         return try JSONDecoder().decode(ExerciseSetResponse.self, from: data)

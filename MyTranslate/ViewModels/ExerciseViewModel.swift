@@ -39,7 +39,8 @@ final class ExerciseViewModel {
                 targetLanguage: LanguageService.shared.languageName(for: targetLanguage),
                 endpoint: settings.endpoint,
                 apiKey: settings.apiKey,
-                model: settings.model
+                model: settings.model,
+                provider: settings.aiProvider
             )
 
             exercises = response.exercises.map { item in

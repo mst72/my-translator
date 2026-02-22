@@ -58,6 +58,7 @@ final class TranslatorViewModel {
                 endpoint: settings.endpoint,
                 apiKey: settings.apiKey,
                 model: settings.model,
+                provider: settings.aiProvider,
                 includeMorphology: true,
                 includeGrammar: true
             )

@@ -50,7 +50,8 @@ final class DiscussionViewModel {
             targetLanguage: LanguageService.shared.languageName(for: record.targetLanguage),
             endpoint: settings.endpoint,
             apiKey: settings.apiKey,
-            model: settings.model
+            model: settings.model,
+            provider: settings.aiProvider
         )
 
         do {
