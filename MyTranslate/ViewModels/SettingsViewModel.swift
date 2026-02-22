@@ -4,8 +4,8 @@ import SwiftData
 @MainActor @Observable
 final class SettingsViewModel {
     var apiKey = ""
-    var endpoint = Constants.DIAL.defaultEndpoint
-    var model = Constants.DIAL.defaultModel
+    var endpoint = Constants.AI.defaultEndpoint
+    var model = Constants.AI.defaultModel
     var sourceLanguageCode = "en"
     var targetLanguageCode = "ru"
     var ttsEnabled = true

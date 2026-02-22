@@ -1,13 +1,10 @@
 import Foundation
 
 enum Constants {
-    enum DIAL {
-        static let defaultEndpoint = "https://ai-proxy.lab.epam.com"
-        static let apiVersion = "2024-02-01"
-        static let defaultModel = "claude-sonnet-4-5@20250929"
-    }
-
     enum AI {
+        static let defaultEndpoint = ""
+        static let defaultModel = "gpt-4o"
+        static let apiVersion = "2024-02-01"  // used by DIAL only
         static let translationTemperature: Double = 0.3
         static let discussionTemperature: Double = 0.7
         static let exerciseTemperature: Double = 0.8

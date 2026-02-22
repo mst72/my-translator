@@ -14,8 +14,8 @@ final class UserSettings {
 
     init(
         apiKey: String = "",
-        endpoint: String = Constants.DIAL.defaultEndpoint,
-        model: String = Constants.DIAL.defaultModel,
+        endpoint: String = Constants.AI.defaultEndpoint,
+        model: String = Constants.AI.defaultModel,
         sourceLanguageCode: String = "en",
         targetLanguageCode: String = "ru",
         ttsEnabled: Bool = true,

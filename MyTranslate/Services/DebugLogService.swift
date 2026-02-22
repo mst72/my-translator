@@ -4,7 +4,11 @@ import Foundation
 final class DebugLogService {
     static let shared = DebugLogService()
 
+    #if DEBUG
     var isEnabled = true
+    #else
+    var isEnabled = false
+    #endif
     var entries: [LogEntry] = []
 
     struct LogEntry: Identifiable {

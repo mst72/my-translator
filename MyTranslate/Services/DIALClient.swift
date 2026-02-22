@@ -19,7 +19,7 @@ enum DIALError: LocalizedError {
         case .decodingError(let msg):
             return "Failed to decode response: \(msg)"
         case .networkError(let err):
-            return "Network error: \(err.localizedDescription). Make sure VPN is connected."
+            return "Network error: \(err.localizedDescription)"
         case .noContent:
             return "Empty response from AI."
         }
@@ -172,7 +172,7 @@ actor DIALClient {
     }
 
     private nonisolated func buildURL(endpoint: String, model: String) throws -> URL {
-        let urlString = "\(endpoint)/openai/deployments/\(model)/chat/completions?api-version=\(Constants.DIAL.apiVersion)"
+        let urlString = "\(endpoint)/openai/deployments/\(model)/chat/completions?api-version=\(Constants.AI.apiVersion)"
         guard let url = URL(string: urlString) else {
             throw DIALError.invalidURL
         }
