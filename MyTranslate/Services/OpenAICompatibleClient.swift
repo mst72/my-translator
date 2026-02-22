@@ -184,7 +184,11 @@ actor OpenAICompatibleClient: AIClientProtocol {
         switch provider {
         case .dial:
             urlString = "\(endpoint)/openai/deployments/\(model)/chat/completions?api-version=\(Constants.AI.apiVersion)"
-        case .openAI, .gemini, .ollama, .anthropic:
+        case .openAI, .gemini, .ollama:
+            urlString = "\(endpoint)/chat/completions"
+        case .anthropic:
+            // AnthropicClient handles this provider; this code path should not be reached.
+            assertionFailure("OpenAICompatibleClient should not be used with .anthropic provider")
             urlString = "\(endpoint)/chat/completions"
         }
         guard let url = URL(string: urlString) else { throw AIClientError.invalidURL }
@@ -195,7 +199,11 @@ actor OpenAICompatibleClient: AIClientProtocol {
         switch provider {
         case .dial:
             request.setValue(apiKey, forHTTPHeaderField: "api-key")
-        case .openAI, .gemini, .anthropic:
+        case .openAI, .gemini:
+            request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+        case .anthropic:
+            // AnthropicClient handles this provider; this code path should not be reached.
+            assertionFailure("OpenAICompatibleClient should not be used with .anthropic provider")
             request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         case .ollama:
             if !apiKey.isEmpty {

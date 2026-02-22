@@ -29,11 +29,14 @@ actor AnthropicClient: AIClientProtocol {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
         let (systemPrompt, userMessages) = extractSystem(from: messages)
+        let effectiveSystemPrompt = jsonMode && !systemPrompt.isEmpty
+            ? systemPrompt + "\n\nIMPORTANT: Your entire response must be valid JSON. Output only the JSON object, no other text."
+            : systemPrompt
         let body = AnthropicRequest(
             model: model,
             max_tokens: maxTokens,
             temperature: temperature,
-            system: systemPrompt.isEmpty ? nil : systemPrompt,
+            system: effectiveSystemPrompt.isEmpty ? nil : effectiveSystemPrompt,
             messages: userMessages,
             stream: false
         )
