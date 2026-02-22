@@ -4,7 +4,7 @@ Native macOS translator app with AI-powered linguistic analysis, spaced repetiti
 
 ## Features
 
-- **AI Translation** — powered by [EPAM AI DIAL](https://github.com/epam/ai-dial) (OpenAI-compatible) with structured JSON responses
+- **AI Translation** — supports multiple AI providers (OpenAI, Gemini, Anthropic, Ollama, DIAL) with structured JSON responses
 - **Interlinear View** — word-by-word breakdown with part-of-speech tags; click any word to save it to vocabulary
 - **Morphological Analysis** — lemma, features, and translation for each word
 - **Grammar Rules** — contextual grammar explanations extracted from translations
@@ -20,7 +20,7 @@ Native macOS translator app with AI-powered linguistic analysis, spaced repetiti
 
 - macOS 15.0+
 - Xcode 16+
-- DIAL API access (corporate VPN required)
+- An API key for your AI provider of choice (or a running Ollama instance)
 
 ## Build & Install
 
@@ -38,9 +38,21 @@ Or open `MyTranslate.xcodeproj` in Xcode and run with Cmd+R.
 
 1. Launch the app
 2. Go to **Settings** in the sidebar
-3. Enter your DIAL API endpoint and API key
-4. Select a model (default: `claude-sonnet-4-5@20250929`)
-5. Start translating
+3. Choose your AI provider from the dropdown
+
+## AI Provider Configuration
+
+The app supports five providers. Select one in Settings — the endpoint and default model are filled in automatically.
+
+| Provider | Default Model | Notes |
+|----------|--------------|-------|
+| **OpenAI** | `gpt-4o` | Requires API key from [platform.openai.com](https://platform.openai.com) |
+| **Gemini** | `gemini-2.5-flash` | Requires API key from [aistudio.google.com](https://aistudio.google.com) |
+| **Anthropic** | `claude-opus-4-6` | Requires API key from [console.anthropic.com](https://console.anthropic.com) |
+| **Ollama** | `llama3.2` | No key needed — run [Ollama](https://ollama.com) locally (`ollama pull llama3.2`) |
+| **DIAL** | _(custom)_ | EPAM AI DIAL proxy — requires corporate VPN and custom endpoint |
+
+You can override the model name in Settings to use any model your provider supports (e.g. `gpt-4o-mini`, `gemini-2.0-flash`, `claude-sonnet-4-6`).
 
 ## Tech Stack
 
@@ -49,7 +61,7 @@ Or open `MyTranslate.xcodeproj` in Xcode and run with Cmd+R.
 | UI | SwiftUI (macOS 15+) |
 | Persistence | SwiftData |
 | Architecture | MVVM with @Observable |
-| AI Backend | [EPAM AI DIAL](https://github.com/epam/ai-dial) via custom URLSession client |
+| AI Backend | OpenAI, Gemini, Anthropic, Ollama, DIAL via custom URLSession client |
 | SRS | [swift-fsrs](https://github.com/4rays/swift-fsrs) (FSRS v5) |
 | TTS | AVSpeechSynthesizer |
 | NLP | Apple NaturalLanguage framework |
@@ -65,7 +77,9 @@ MyTranslate/
 │   ├── VocabularyCard.swift      # SRS card with FSRS state
 │   └── ...                       # MorphologyEntry, GrammarRule, Exercise, etc.
 ├── Services/
-│   ├── DIALClient.swift          # HTTP client (non-streaming + SSE)
+│   ├── AIClientProtocol.swift    # Protocol for AI clients
+│   ├── OpenAICompatibleClient.swift  # HTTP client for DIAL/OpenAI/Gemini/Ollama
+│   ├── AnthropicClient.swift     # Native Anthropic Messages API client
 │   ├── AIService.swift           # Translation, discussion, exercise generation
 │   ├── SRSService.swift          # FSRS bridge
 │   └── ...                       # TTS, Language detection, Prompts
