@@ -42,6 +42,15 @@ MyTranslate/
 └── Utilities/                    # FlowLayout, Constants
 ```
 
+## Development Rules
+
+- **Never commit directly to `main`** — always use a feature branch (`git checkout -b feature/...`)
+- **Workflow**: feature branch → commit → PR (or merge locally) → delete branch
+- A pre-commit hook in `.githooks/pre-commit` enforces this. Activate once per clone:
+  ```bash
+  git config core.hooksPath .githooks
+  ```
+
 ## Version
 Current: `0.1.0` (set via `MARKETING_VERSION` in project.pbxproj — shown in window title and About panel).
 
