@@ -50,6 +50,9 @@
 		AA000029 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB000029; };
 		AA00002A /* SwiftFSRS in Frameworks */ = {isa = PBXBuildFile; productRef = DD000001; };
 		AA00002B /* DebugLogService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00002B; };
+		AA00002C /* OpenAICompatibleClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00002C; };
+		AA00002D /* AIClientProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00002D; };
+		AA00002E /* AIProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00002E; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -97,6 +100,9 @@
 		BB000029 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BB00002A /* MyTranslate.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MyTranslate.entitlements; sourceTree = "<group>"; };
 		BB00002B /* DebugLogService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugLogService.swift; sourceTree = "<group>"; };
+		BB00002C /* OpenAICompatibleClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenAICompatibleClient.swift; sourceTree = "<group>"; };
+		BB00002D /* AIClientProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIClientProtocol.swift; sourceTree = "<group>"; };
+		BB00002E /* AIProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIProvider.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -168,6 +174,9 @@
 				BB00000F /* SRSService.swift */,
 				BB000010 /* LanguageService.swift */,
 				BB00002B /* DebugLogService.swift */,
+				BB00002C /* OpenAICompatibleClient.swift */,
+				BB00002D /* AIClientProtocol.swift */,
+				BB00002E /* AIProvider.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -389,6 +398,9 @@
 				AA000027 /* FlowLayout.swift in Sources */,
 				AA000028 /* Constants.swift in Sources */,
 				AA00002B /* DebugLogService.swift in Sources */,
+				AA00002C /* OpenAICompatibleClient.swift in Sources */,
+				AA00002D /* AIClientProtocol.swift in Sources */,
+				AA00002E /* AIProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
