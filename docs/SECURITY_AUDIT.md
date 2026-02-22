@@ -4,6 +4,15 @@
 
 This document outlines potential security risks, sensitive data leaks, and configuration issues identified during a pre-release scan of the `MyTranslate` codebase.
 
+## ✅ Fixed (2026-02-22)
+
+All issues from this audit have been resolved:
+
+- **Critical #1 (Internal Endpoint):** `Constants.DIAL.defaultEndpoint` cleared to `""`. Renamed `Constants.DIAL` → `Constants.AI`. EPAM endpoint no longer appears in source.
+- **Minor #1 (Default Model):** Cleared to `""` for DIAL; each provider now has its own sensible default via `AIProvider.defaultModel`.
+- **Minor #2 (Debug Logging):** `DebugLogService.isEnabled` guarded by `#if DEBUG` — disabled in Release builds.
+- **Bonus:** Added multi-provider support (OpenAI, Gemini, Ollama, Anthropic native) to make the app usable without EPAM VPN.
+
 ## 🚨 Critical Issues (Must Fix Before Public Release)
 
 ### 1. Internal Infrastructure Leak
