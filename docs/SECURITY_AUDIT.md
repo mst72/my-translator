@@ -8,18 +8,18 @@ This document outlines potential security risks, sensitive data leaks, and confi
 
 All issues from this audit have been resolved:
 
-- **Critical #1 (Internal Endpoint):** `Constants.DIAL.defaultEndpoint` cleared to `""`. Renamed `Constants.DIAL` → `Constants.AI`. EPAM endpoint no longer appears in source.
+- **Critical #1 (Internal Endpoint):** `Constants.DIAL.defaultEndpoint` cleared to `""`. Renamed `Constants.DIAL` → `Constants.AI`. No internal endpoints remain in source.
 - **Minor #1 (Default Model):** Cleared to `""` for DIAL; each provider now has its own sensible default via `AIProvider.defaultModel`.
 - **Minor #2 (Debug Logging):** `DebugLogService.isEnabled` guarded by `#if DEBUG` — disabled in Release builds.
-- **Bonus:** Added multi-provider support (OpenAI, Gemini, Ollama, Anthropic native) to make the app usable without EPAM VPN.
+- **Bonus:** Added multi-provider support (OpenAI, Gemini, Ollama, Anthropic native) to make the app usable without any corporate proxy/VPN.
 
-## 🚨 Critical Issues (Must Fix Before Public Release)
+## 🚨 Critical Issues (Historical)
 
 ### 1. Internal Infrastructure Leak
 *   **File:** `MyTranslate/Utilities/Constants.swift`
-*   **Location:** `Constants.DIAL.defaultEndpoint`
-*   **Issue:** The default endpoint is hardcoded to `https://ai-proxy.lab.epam.com`.
-*   **Risk:** This exposes internal corporate infrastructure domain names (EPAM). While likely inaccessible from the public internet, it reveals internal network topology and is unprofessional in a public open-source project.
+*   **Location:** `Constants.AI.defaultEndpoint` (formerly `Constants.DIAL.defaultEndpoint`)
+*   **Issue:** The default endpoint was hardcoded to an internal corporate domain.
+*   **Risk:** This exposes internal infrastructure domain names. While likely inaccessible from the public internet, it can reveal internal network topology and looks unprofessional in a public repository.
 *   **Recommendation:** Change this value to a generic placeholder (e.g., `""` or `https://api.openai.com/v1`) or a public example endpoint.
 
 ## ✅ Passed Checks
@@ -27,7 +27,7 @@ All issues from this audit have been resolved:
 ### 1. Secret Scanning
 *   **Status:** Pass
 *   **Details:** A scan for common API key patterns ( `sk-...`, `bearer`, `api_key`) in source files returned no hardcoded credentials.
-*   **Observation:** The application correctly implements a "Bring Your Own Key" (BYOK) architecture. Keys are stored in `UserSettings` (SwiftData) via `SettingsViewModel` and injected into `DIALClient` at runtime.
+*   **Observation:** The application correctly implements a "Bring Your Own Key" (BYOK) architecture. Keys are stored in macOS Keychain via `KeychainService`; `UserSettings.apiKey` remains only as a legacy fallback for migration.
 
 ### 2. Sandbox & Entitlements
 *   **File:** `MyTranslate/MyTranslate.entitlements`
@@ -47,9 +47,9 @@ All issues from this audit have been resolved:
 
 ### 1. Default Model Configuration
 *   **File:** `MyTranslate/Utilities/Constants.swift`
-*   **Item:** `Constants.DIAL.defaultModel = "claude-sonnet-4-5@20250929"`
-*   **Note:** This model name seems specific to a deployment environment (likely the internal proxy). Public users using standard OpenAI or Azure endpoints might fail with this default.
-*   **Recommendation:** Consider changing the default to a standard model name like `gpt-4o` or `claude-3-5-sonnet` if the user is expected to use a public provider, or document clearly that this is a placeholder.
+*   **Item:** Defaults for endpoint/model
+*   **Note:** Keep defaults public-friendly: `Constants.AI.defaultEndpoint` is empty and provider-specific defaults live in `AIProvider` (e.g. OpenAI uses `gpt-4o`, Anthropic uses `claude-opus-4-6`).
+*   **Recommendation:** If you change defaults in the future, avoid deployment-specific values and document any provider caveats in `README.md`.
 
 ### 2. Logging
 *   **File:** `MyTranslate/Services/DebugLogService.swift`

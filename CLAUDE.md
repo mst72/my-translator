@@ -11,17 +11,16 @@ Native macOS translator with AI-powered features, SRS vocabulary learning, morph
 - **TTS**: AVSpeechSynthesizer
 - **NLP**: Apple NaturalLanguage framework
 
-## AI Provider Configuration (default: DIAL for EPAM users)
+## AI Provider Configuration
 
 The app supports multiple AI providers: **DIAL** (Azure OpenAI-compatible proxy), **OpenAI**, **Gemini**, **Ollama**, and **Anthropic**. Each provider has its own sensible default model via `AIProvider.defaultModel`. Provider and key are configured in Settings.
 
-DIAL reference (for EPAM users on VPN):
-- **Endpoint**: `https://ai-proxy.lab.epam.com`
+DIAL reference (custom / self-hosted deployments):
+- **Endpoint**: _(your DIAL/proxy base URL)_
 - **URL Pattern**: `{endpoint}/openai/deployments/{model}/chat/completions?api-version={version}`
 - **API Version**: `2024-02-01`
-- **Model**: `claude-sonnet-4-5@20250929`
 - **Auth Header**: `api-key: {key}`
-- **VPN Required**: DIAL is only accessible via corporate VPN
+  - Note: network access requirements depend on your deployment (VPN may be required).
 
 ## Key Conventions
 - Swift 6 strict concurrency

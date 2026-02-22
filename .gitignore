@@ -18,3 +18,6 @@ xcuserdata/
 # IDE
 .idea/
 .vscode/
+
+# AI assistants / local tooling
+.claude/

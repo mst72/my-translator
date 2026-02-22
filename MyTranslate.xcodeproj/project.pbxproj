@@ -53,6 +53,7 @@
 		AA00002D /* AIClientProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00002D; };
 		AA00002E /* AIProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00002E; };
 		AA00002F /* AnthropicClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00002F; };
+		AA000030 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000030; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -103,6 +104,7 @@
 		BB00002D /* AIClientProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIClientProtocol.swift; sourceTree = "<group>"; };
 		BB00002E /* AIProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIProvider.swift; sourceTree = "<group>"; };
 		BB00002F /* AnthropicClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnthropicClient.swift; sourceTree = "<group>"; };
+		BB000030 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -177,6 +179,7 @@
 				BB00002D /* AIClientProtocol.swift */,
 				BB00002E /* AIProvider.swift */,
 				BB00002F /* AnthropicClient.swift */,
+				BB000030 /* KeychainService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -401,6 +404,7 @@
 				AA00002D /* AIClientProtocol.swift in Sources */,
 				AA00002E /* AIProvider.swift in Sources */,
 				AA00002F /* AnthropicClient.swift in Sources */,
+				AA000030 /* KeychainService.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

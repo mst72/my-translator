@@ -49,6 +49,7 @@ final class TranslatorViewModel {
 
         let sourceName = languageService.languageName(for: sourceLanguageCode)
         let targetName = languageService.languageName(for: targetLanguageCode)
+        let apiKey = KeychainService.shared.readOrLegacy(settings.apiKey)
 
         do {
             let response = try await aiService.translate(
@@ -56,7 +57,7 @@ final class TranslatorViewModel {
                 sourceLanguage: sourceName,
                 targetLanguage: targetName,
                 endpoint: settings.endpoint,
-                apiKey: settings.apiKey,
+                apiKey: apiKey,
                 model: settings.model,
                 provider: settings.aiProvider,
                 includeMorphology: true,

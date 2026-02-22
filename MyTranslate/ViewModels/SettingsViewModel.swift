@@ -17,7 +17,12 @@ final class SettingsViewModel {
     func loadSettings(modelContext: ModelContext) {
         let descriptor = FetchDescriptor<UserSettings>()
         if let settings = try? modelContext.fetch(descriptor).first {
-            apiKey = settings.apiKey
+            if KeychainService.shared.migrateLegacyAPIKeyIfNeeded(settings.apiKey) {
+                settings.apiKey = ""
+                try? modelContext.save()
+            }
+
+            apiKey = KeychainService.shared.readOrLegacy(settings.apiKey)
             endpoint = settings.endpoint
             model = settings.model
             provider = settings.aiProvider
@@ -25,6 +30,8 @@ final class SettingsViewModel {
             targetLanguageCode = settings.targetLanguageCode
             ttsEnabled = settings.ttsEnabled
             ttsRate = settings.ttsRate
+        } else {
+            apiKey = KeychainService.shared.readAPIKey()
         }
     }
 
@@ -39,7 +46,8 @@ final class SettingsViewModel {
             modelContext.insert(settings)
         }
 
-        settings.apiKey = apiKey
+        KeychainService.shared.saveAPIKey(apiKey)
+        settings.apiKey = ""
         settings.endpoint = endpoint
         settings.model = model
         settings.provider = provider.rawValue

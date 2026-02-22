@@ -95,6 +95,7 @@ struct MenuBarView: View {
             let detected = LanguageService.shared.detectLanguage(text)
             let sourceLang = LanguageService.shared.languageName(for: detected ?? settings.sourceLanguageCode)
             let targetLang = LanguageService.shared.languageName(for: settings.targetLanguageCode)
+            let apiKey = KeychainService.shared.readOrLegacy(settings.apiKey)
 
             do {
                 let response = try await aiService.translate(
@@ -102,7 +103,7 @@ struct MenuBarView: View {
                     sourceLanguage: sourceLang,
                     targetLanguage: targetLang,
                     endpoint: settings.endpoint,
-                    apiKey: settings.apiKey,
+                    apiKey: apiKey,
                     model: settings.model,
                     provider: settings.aiProvider,
                     includeMorphology: false,
