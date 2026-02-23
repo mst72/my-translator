@@ -6,7 +6,7 @@ final class UserSettings {
     var apiKey: String  // Legacy fallback. Primary storage is in macOS Keychain.
     var endpoint: String
     var model: String
-    var provider: String  // AIProvider.rawValue; empty = auto-detect from endpoint
+    var provider: String = "" // AIProvider.rawValue; empty = auto-detect from endpoint
     var sourceLanguageCode: String
     var targetLanguageCode: String
     var ttsEnabled: Bool
