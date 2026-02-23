@@ -139,6 +139,15 @@ struct TranslatorView: View {
                     .frame(minWidth: 500, minHeight: 400)
             }
         }
+        .onAppear {
+            applySavedLanguagePair()
+        }
+        .onChange(of: viewModel.sourceLanguageCode) {
+            persistLanguagePair()
+        }
+        .onChange(of: viewModel.targetLanguageCode) {
+            persistLanguagePair()
+        }
     }
 
     private var languageBar: some View {
@@ -183,6 +192,19 @@ struct TranslatorView: View {
 
             Spacer()
         }
+    }
+
+    private func applySavedLanguagePair() {
+        viewModel.sourceLanguageCode = settingsVM.sourceLanguageCode
+        viewModel.targetLanguageCode = settingsVM.targetLanguageCode
+    }
+
+    private func persistLanguagePair() {
+        settingsVM.saveLanguageDefaults(
+            sourceLanguageCode: viewModel.sourceLanguageCode,
+            targetLanguageCode: viewModel.targetLanguageCode,
+            modelContext: modelContext
+        )
     }
 
     @ViewBuilder

@@ -110,3 +110,7 @@ MyTranslate/
 ## Contributing
 
 See `CONTRIBUTING.md` for development workflow and PR expectations.
+
+## Versioning
+
+See `VERSIONING.md` for SemVer rules and auto-bump behavior after merges to `main`.
