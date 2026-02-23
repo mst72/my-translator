@@ -150,7 +150,7 @@ final class AIService {
     }
 
     func generateExercises(
-        words: [String],
+        cards: [VocabularyCardContext],
         sourceLanguage: String,
         targetLanguage: String,
         endpoint: String,
@@ -163,17 +163,18 @@ final class AIService {
         defer { isGeneratingExercises = false }
 
         let systemPrompt = AIPrompts.exerciseGeneration(
-            words: words,
+            cards: cards,
             sourceLanguage: sourceLanguage,
             targetLanguage: targetLanguage
         )
 
+        let wordList = cards.map(\.targetWord).joined(separator: ", ")
         let messages = [
             ChatMessage(role: "system", content: systemPrompt),
-            ChatMessage(role: "user", content: "Generate exercises for: \(words.joined(separator: ", "))")
+            ChatMessage(role: "user", content: "Generate exercises for: \(wordList)")
         ]
 
-        debug.log("Generating exercises for: \(words.joined(separator: ", ")), provider: \(provider.displayName)", level: .request)
+        debug.log("Generating exercises for: \(wordList), provider: \(provider.displayName)", level: .request)
 
         let responseText = try await makeClient(for: provider).chatCompletion(
             endpoint: endpoint,
