@@ -102,7 +102,8 @@ final class SettingsViewModel {
                 messages: messages,
                 temperature: 0,
                 maxTokens: 50,
-                jsonMode: false
+                jsonMode: false,
+                structuredOutput: nil
             )
             testResult = "Connected! Response: \(result.prefix(100))"
         } catch {

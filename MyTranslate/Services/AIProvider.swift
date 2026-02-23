@@ -1,5 +1,25 @@
 import Foundation
 
+enum StructuredOutputStrategy: String, Codable {
+    case jsonSchema
+    case jsonObject
+    case promptOnly
+}
+
+struct AIProviderCapabilities: Codable, Sendable {
+    let primaryStructuredOutput: StructuredOutputStrategy
+    let fallbackStructuredOutput: StructuredOutputStrategy?
+    let requiresStructuredOutputBetaHeader: Bool
+
+    var structuredOutputStrategies: [StructuredOutputStrategy] {
+        var strategies = [primaryStructuredOutput]
+        if let fallbackStructuredOutput {
+            strategies.append(fallbackStructuredOutput)
+        }
+        return strategies
+    }
+}
+
 enum AIProvider: String, CaseIterable, Codable {
     case dial = "DIAL"
     case openAI = "OpenAI"
@@ -26,6 +46,41 @@ enum AIProvider: String, CaseIterable, Codable {
         case .gemini:     return "gemini-2.5-flash"
         case .ollama:     return "llama3.2"
         case .anthropic:  return "claude-opus-4-6"
+        }
+    }
+
+    var capabilities: AIProviderCapabilities {
+        switch self {
+        case .openAI:
+            return AIProviderCapabilities(
+                primaryStructuredOutput: .jsonSchema,
+                fallbackStructuredOutput: .jsonObject,
+                requiresStructuredOutputBetaHeader: false
+            )
+        case .gemini:
+            return AIProviderCapabilities(
+                primaryStructuredOutput: .jsonSchema,
+                fallbackStructuredOutput: .jsonObject,
+                requiresStructuredOutputBetaHeader: false
+            )
+        case .ollama:
+            return AIProviderCapabilities(
+                primaryStructuredOutput: .jsonSchema,
+                fallbackStructuredOutput: .jsonObject,
+                requiresStructuredOutputBetaHeader: false
+            )
+        case .dial:
+            return AIProviderCapabilities(
+                primaryStructuredOutput: .jsonSchema,
+                fallbackStructuredOutput: .jsonObject,
+                requiresStructuredOutputBetaHeader: false
+            )
+        case .anthropic:
+            return AIProviderCapabilities(
+                primaryStructuredOutput: .jsonSchema,
+                fallbackStructuredOutput: .promptOnly,
+                requiresStructuredOutputBetaHeader: true
+            )
         }
     }
 

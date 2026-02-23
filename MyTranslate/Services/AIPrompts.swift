@@ -34,6 +34,10 @@ enum AIPrompts {
 
         Be thorough in morphological analysis. For interlinear, break down every word including articles, prepositions, and particles.
         Keep explanations clear and helpful for language learners.
+        Output must be pure JSON only.
+        Do not place explanations inside "interlinear.source" or "interlinear.translation" fields.
+        Interlinear items must contain short lexical values only (word/phrase), not commentary.
+        Put explanations only in "morphology.notes" and "grammar_rules.explanation".
         """
 
         return prompt
@@ -69,13 +73,13 @@ enum AIPrompts {
         Create a JSON object with an "exercises" array containing exactly 3 exercises:
 
         1. "fill_in_blank" type: A sentence with a blank (marked as ___) where the student fills in the correct word.
-           Required fields: "type", "prompt" (the sentence with ___), "correct_answer"
+           Required fields: "type", "prompt" (the sentence with ___), "correct_answer", "options" (empty array), "words" (empty array)
 
         2. "choose_translation" type: Choose the correct translation from 4 options.
-           Required fields: "type", "prompt" (the word to translate), "correct_answer", "options" (array of 4 choices including the correct one)
+           Required fields: "type", "prompt" (the word to translate), "correct_answer", "options" (array of 4 choices including the correct one), "words" (empty array)
 
         3. "compose_sentence" type: Arrange words to form a correct sentence.
-           Required fields: "type", "prompt" (instruction/target meaning), "correct_answer" (the correct sentence), "words" (shuffled array of words to arrange)
+           Required fields: "type", "prompt" (instruction/target meaning), "correct_answer" (the correct sentence), "words" (shuffled array of words to arrange), "options" (empty array)
 
         Make exercises natural and educational. Use common sentence patterns.
         """
