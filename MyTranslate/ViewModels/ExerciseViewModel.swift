@@ -23,7 +23,7 @@ final class ExerciseViewModel {
     }
 
     func generateExercises(
-        words: [String],
+        cards: [VocabularyCard],
         sourceLanguage: String,
         targetLanguage: String,
         settings: UserSettings,
@@ -33,9 +33,18 @@ final class ExerciseViewModel {
         error = nil
         let apiKey = KeychainService.shared.readOrLegacy(settings.apiKey)
 
+        let contexts = cards.map { card in
+            VocabularyCardContext(
+                targetWord: card.translation,
+                nativeWord: card.word,
+                partOfSpeech: card.partOfSpeech,
+                contextSentence: card.translationRecord?.translatedText ?? ""
+            )
+        }
+
         do {
             let response = try await aiService.generateExercises(
-                words: words,
+                cards: contexts,
                 sourceLanguage: LanguageService.shared.languageName(for: sourceLanguage),
                 targetLanguage: LanguageService.shared.languageName(for: targetLanguage),
                 endpoint: settings.endpoint,
@@ -47,7 +56,7 @@ final class ExerciseViewModel {
             exercises = response.exercises.map { item in
                 let ex = Exercise(
                     type: ExerciseType(rawValue: item.type) ?? .fillInBlank,
-                    relatedWord: words.first ?? "",
+                    relatedWord: item.relatedWord ?? "",
                     sourceLanguage: sourceLanguage,
                     targetLanguage: targetLanguage,
                     prompt: item.prompt,
@@ -73,8 +82,7 @@ final class ExerciseViewModel {
     func submitAnswer(_ answer: String, modelContext: ModelContext) {
         guard let exercise = currentExercise else { return }
         exercise.userAnswer = answer
-        exercise.isCorrect = answer.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-            == exercise.correctAnswer.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        exercise.isCorrect = DiacriticService.matches(answer, expected: exercise.correctAnswer)
         exercise.completedAt = Date()
         try? modelContext.save()
     }

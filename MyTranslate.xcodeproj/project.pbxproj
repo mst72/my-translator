@@ -54,6 +54,9 @@
 		AA00002E /* AIProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00002E; };
 		AA00002F /* AnthropicClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00002F; };
 		AA000030 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000030; };
+		AA000031 /* DiacriticService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000031; };
+		AA000032 /* DiacriticCharacterPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000032; };
+		AA000033 /* MorphologyDrillView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB000033; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -105,6 +108,9 @@
 		BB00002E /* AIProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIProvider.swift; sourceTree = "<group>"; };
 		BB00002F /* AnthropicClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnthropicClient.swift; sourceTree = "<group>"; };
 		BB000030 /* KeychainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = "<group>"; };
+		BB000031 /* DiacriticService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiacriticService.swift; sourceTree = "<group>"; };
+		BB000032 /* DiacriticCharacterPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiacriticCharacterPicker.swift; sourceTree = "<group>"; };
+		BB000033 /* MorphologyDrillView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MorphologyDrillView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -248,6 +254,8 @@
 				BB000021 /* FillInBlankView.swift */,
 				BB000022 /* ChooseTranslationView.swift */,
 				BB000023 /* ComposeSentenceView.swift */,
+				BB000032 /* DiacriticCharacterPicker.swift */,
+				BB000033 /* MorphologyDrillView.swift */,
 			);
 			path = Exercises;
 			sourceTree = "<group>";
@@ -281,6 +289,7 @@
 			children = (
 				BB000027 /* FlowLayout.swift */,
 				BB000028 /* Constants.swift */,
+				BB000031 /* DiacriticService.swift */,
 			);
 			path = Utilities;
 			sourceTree = "<group>";
@@ -405,6 +414,9 @@
 				AA00002E /* AIProvider.swift in Sources */,
 				AA00002F /* AnthropicClient.swift in Sources */,
 				AA000030 /* KeychainService.swift in Sources */,
+				AA000031 /* DiacriticService.swift in Sources */,
+				AA000032 /* DiacriticCharacterPicker.swift in Sources */,
+				AA000033 /* MorphologyDrillView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

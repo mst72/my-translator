@@ -43,6 +43,7 @@ struct InterlinearView: View {
                 word: word.source,
                 translation: word.translation,
                 context: record.sourceText,
+                partOfSpeech: word.partOfSpeech,
                 modelContext: modelContext
             )
         } label: {
@@ -88,6 +89,7 @@ struct InterlinearView: View {
                     word: word.source,
                     translation: word.translation,
                     context: record.sourceText,
+                    partOfSpeech: word.partOfSpeech,
                     modelContext: modelContext
                 )
             }

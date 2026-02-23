@@ -44,9 +44,11 @@ struct ExerciseSessionView: View {
             HStack(spacing: 12) {
                 Button("Generate from Vocabulary") {
                     vocabularyVM.loadCards(modelContext: modelContext)
-                    let words = vocabularyVM.dueCards.prefix(5).map(\.word)
-                    if !words.isEmpty {
-                        generateExercises(words: Array(words))
+                    let cards = Array(vocabularyVM.dueCards.prefix(5))
+                    if !cards.isEmpty {
+                        generateExercises(cards: cards)
+                    } else {
+                        viewModel.error = "No due vocabulary cards. Add words from the Translator tab first."
                     }
                 }
                 .buttonStyle(.bordered)
@@ -57,7 +59,10 @@ struct ExerciseSessionView: View {
                         $0.trimmingCharacters(in: .whitespaces)
                     }
                     guard !words.isEmpty else { return }
-                    generateExercises(words: words)
+                    let manualCards = words.map { word in
+                        VocabularyCard(word: word, translation: word)
+                    }
+                    generateExercises(cards: manualCards)
                 }
                 .buttonStyle(.borderedProminent)
                 .disabled(wordsInput.isEmpty || viewModel.isGenerating)
@@ -101,6 +106,8 @@ struct ExerciseSessionView: View {
                     ChooseTranslationView(exercise: exercise, viewModel: viewModel)
                 case .composeSentence:
                     ComposeSentenceView(exercise: exercise, viewModel: viewModel)
+                case .morphologyDrill:
+                    MorphologyDrillView(exercise: exercise, viewModel: viewModel)
                 }
 
                 Spacer()
@@ -130,13 +137,13 @@ struct ExerciseSessionView: View {
         }
     }
 
-    private func generateExercises(words: [String]) {
+    private func generateExercises(cards: [VocabularyCard]) {
         let settings = settingsVM.getSettings(modelContext: modelContext)
         Task {
             await viewModel.generateExercises(
-                words: words,
-                sourceLanguage: settings.sourceLanguageCode,
-                targetLanguage: settings.targetLanguageCode,
+                cards: cards,
+                sourceLanguage: settingsVM.sourceLanguageCode,
+                targetLanguage: settingsVM.targetLanguageCode,
                 settings: settings,
                 modelContext: modelContext
             )

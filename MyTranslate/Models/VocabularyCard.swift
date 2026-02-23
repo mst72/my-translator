@@ -8,6 +8,7 @@ final class VocabularyCard {
     var context: String
     var sourceLanguage: String
     var targetLanguage: String
+    var partOfSpeech: String?
     var createdAt: Date
 
     // FSRS state stored as primitives for SwiftData compatibility
@@ -28,13 +29,15 @@ final class VocabularyCard {
         translation: String,
         context: String = "",
         sourceLanguage: String = "",
-        targetLanguage: String = ""
+        targetLanguage: String = "",
+        partOfSpeech: String? = nil
     ) {
         self.word = word
         self.translation = translation
         self.context = context
         self.sourceLanguage = sourceLanguage
         self.targetLanguage = targetLanguage
+        self.partOfSpeech = partOfSpeech
         self.createdAt = Date()
         self.due = Date()
         self.stability = 0

@@ -26,6 +26,12 @@ struct FillInBlankView: View {
                 .disabled(submitted)
                 .onSubmit { submit() }
 
+            DiacriticCharacterPicker(languageCode: exercise.targetLanguage) { char in
+                answer.append(contentsOf: char)
+            }
+            .frame(maxWidth: 300)
+            .opacity(submitted ? 0 : 1)
+
             if submitted {
                 feedbackView
             } else {

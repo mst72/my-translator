@@ -143,6 +143,7 @@ final class TranslatorViewModel {
         word: String,
         translation: String,
         context: String,
+        partOfSpeech: String? = nil,
         modelContext: ModelContext
     ) {
         let card = VocabularyCard(
@@ -150,7 +151,8 @@ final class TranslatorViewModel {
             translation: translation,
             context: context,
             sourceLanguage: sourceLanguageCode,
-            targetLanguage: targetLanguageCode
+            targetLanguage: targetLanguageCode,
+            partOfSpeech: partOfSpeech
         )
         card.translationRecord = currentRecord
         modelContext.insert(card)

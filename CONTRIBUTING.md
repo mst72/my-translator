@@ -22,6 +22,13 @@ Build:
 xcodebuild -project MyTranslate.xcodeproj -scheme MyTranslate -configuration Debug build
 ```
 
+Validation:
+```bash
+make test-regression
+make smoke
+make release-check
+```
+
 ## Coding Guidelines
 
 - Keep changes small and scoped to the issue.

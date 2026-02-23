@@ -34,6 +34,22 @@ Native macOS translator app with AI-powered linguistic analysis, spaced repetiti
 
 Or build manually in Xcode / CLI and copy `build/Build/Products/Release/MyTranslate.app`.
 
+## Local Validation
+
+```bash
+# Build app (Debug)
+make build
+
+# Offline regression tests (XCTest, no API keys required)
+make test-regression
+
+# Provider smoke checks (missing keys => SKIP)
+make smoke
+
+# Full release gate: build + offline tests + smoke
+make release-check
+```
+
 ## Setup
 
 1. Launch the app

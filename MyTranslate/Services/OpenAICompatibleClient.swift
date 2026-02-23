@@ -42,6 +42,24 @@ struct ChatCompletionRequest: Codable {
 
     struct ResponseFormat: Codable {
         let type: String
+        let json_schema: JSONSchema?
+
+        struct JSONSchema: Codable {
+            let name: String
+            let strict: Bool
+            let schema: JSONValue
+        }
+
+        static func jsonObject() -> ResponseFormat {
+            ResponseFormat(type: "json_object", json_schema: nil)
+        }
+
+        static func jsonSchema(name: String, strict: Bool, schema: JSONValue) -> ResponseFormat {
+            ResponseFormat(
+                type: "json_schema",
+                json_schema: .init(name: name, strict: strict, schema: schema)
+            )
+        }
     }
 }
 
@@ -56,6 +74,7 @@ struct ChatCompletionResponse: Codable {
     struct MessageContent: Codable {
         let role: String?
         let content: String?
+        let refusal: JSONValue?
     }
 }
 
@@ -78,42 +97,43 @@ actor OpenAICompatibleClient: AIClientProtocol {
         messages: [ChatMessage],
         temperature: Double = 0.3,
         maxTokens: Int = 4000,
-        jsonMode: Bool = false
+        jsonMode: Bool = false,
+        structuredOutput: StructuredOutputKind? = nil
     ) async throws -> String {
         guard !apiKey.isEmpty || provider == .ollama else { throw AIClientError.noAPIKey }
 
-        let url = try buildURL(endpoint: endpoint, model: model)
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        applyAuthHeader(&request, apiKey: apiKey)
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        let outputStrategies: [StructuredOutputStrategy] = jsonMode
+            ? provider.capabilities.structuredOutputStrategies
+            : [.promptOnly]
+        var lastError: Error?
 
-        let body = ChatCompletionRequest(
-            model: model,
-            messages: messages,
-            temperature: temperature,
-            max_tokens: maxTokens,
-            stream: false,
-            response_format: jsonMode ? .init(type: "json_object") : nil
-        )
-        request.httpBody = try JSONEncoder().encode(body)
-
-        let (data, response) = try await performRequest(request)
-
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw AIClientError.networkError(URLError(.badServerResponse))
+        for (index, strategy) in outputStrategies.enumerated() {
+            do {
+                return try await chatCompletionOnce(
+                    endpoint: endpoint,
+                    apiKey: apiKey,
+                    model: model,
+                    messages: messages,
+                    temperature: temperature,
+                    maxTokens: maxTokens,
+                    jsonMode: jsonMode,
+                    structuredOutput: structuredOutput,
+                    strategy: strategy
+                )
+            } catch let error as AIClientError {
+                lastError = error
+                let hasNext = index < outputStrategies.count - 1
+                if hasNext, shouldRetryWithFallbackStrategy(error: error) {
+                    continue
+                }
+                throw error
+            } catch {
+                lastError = error
+                throw error
+            }
         }
-        guard (200...299).contains(httpResponse.statusCode) else {
-            let body = String(data: data, encoding: .utf8) ?? "Unknown error"
-            throw AIClientError.httpError(statusCode: httpResponse.statusCode, body: body)
-        }
 
-        let completion = try JSONDecoder().decode(ChatCompletionResponse.self, from: data)
-        guard let content = completion.choices.first?.message.content, !content.isEmpty else {
-            throw AIClientError.noContent
-        }
-
-        return cleanJSONWrapper(content)
+        throw lastError ?? AIClientError.noContent
     }
 
     nonisolated func streamChatCompletion(
@@ -179,6 +199,98 @@ actor OpenAICompatibleClient: AIClientProtocol {
 
     // MARK: - Private
 
+    private func chatCompletionOnce(
+        endpoint: String,
+        apiKey: String,
+        model: String,
+        messages: [ChatMessage],
+        temperature: Double,
+        maxTokens: Int,
+        jsonMode: Bool,
+        structuredOutput: StructuredOutputKind?,
+        strategy: StructuredOutputStrategy
+    ) async throws -> String {
+        let url = try buildURL(endpoint: endpoint, model: model)
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        applyAuthHeader(&request, apiKey: apiKey)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+
+        let strictInstruction = structuredOutput?.strictJSONInstruction
+            ?? "IMPORTANT: Return only one complete valid JSON object. Do not include markdown fences or extra text."
+        let body = ChatCompletionRequest(
+            model: model,
+            messages: jsonMode ? withStrictJSONInstruction(messages, instruction: strictInstruction) : messages,
+            temperature: temperature,
+            max_tokens: maxTokens,
+            stream: false,
+            response_format: makeResponseFormat(
+                strategy: strategy,
+                jsonMode: jsonMode,
+                structuredOutput: structuredOutput
+            )
+        )
+        request.httpBody = try JSONEncoder().encode(body)
+
+        let (data, response) = try await performRequest(request)
+
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw AIClientError.networkError(URLError(.badServerResponse))
+        }
+        guard (200...299).contains(httpResponse.statusCode) else {
+            let body = String(data: data, encoding: .utf8) ?? "Unknown error"
+            throw AIClientError.httpError(statusCode: httpResponse.statusCode, body: body)
+        }
+
+        let completion = try JSONDecoder().decode(ChatCompletionResponse.self, from: data)
+        guard let firstChoice = completion.choices.first else {
+            throw AIClientError.noContent
+        }
+        if let refusal = firstChoice.message.refusal {
+            switch refusal {
+            case .string(let message):
+                let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !trimmed.isEmpty {
+                    throw AIClientError.decodingError("Model refusal: \(trimmed)")
+                }
+            default:
+                throw AIClientError.decodingError("Model refused to produce structured output.")
+            }
+        }
+        guard let content = firstChoice.message.content, !content.isEmpty else {
+            throw AIClientError.noContent
+        }
+        if jsonMode, firstChoice.finish_reason == "content_filter" {
+            throw AIClientError.decodingError("Model output was blocked by content filter.")
+        }
+
+        return cleanJSONWrapper(content)
+    }
+
+    private nonisolated func makeResponseFormat(
+        strategy: StructuredOutputStrategy,
+        jsonMode: Bool,
+        structuredOutput: StructuredOutputKind?
+    ) -> ChatCompletionRequest.ResponseFormat? {
+        guard jsonMode else { return nil }
+
+        switch strategy {
+        case .jsonSchema:
+            guard let structuredOutput else {
+                return ChatCompletionRequest.ResponseFormat.jsonObject()
+            }
+            return ChatCompletionRequest.ResponseFormat.jsonSchema(
+                name: structuredOutput.schemaName,
+                strict: true,
+                schema: structuredOutput.schema
+            )
+        case .jsonObject:
+            return ChatCompletionRequest.ResponseFormat.jsonObject()
+        case .promptOnly:
+            return nil
+        }
+    }
+
     private nonisolated func buildURL(endpoint: String, model: String) throws -> URL {
         let urlString: String
         switch provider {
@@ -212,12 +324,38 @@ actor OpenAICompatibleClient: AIClientProtocol {
         }
     }
 
+    private nonisolated func withStrictJSONInstruction(
+        _ messages: [ChatMessage],
+        instruction: String
+    ) -> [ChatMessage] {
+        if let index = messages.firstIndex(where: { $0.role == "system" }) {
+            var updated = messages
+            let existing = updated[index]
+            updated[index] = ChatMessage(role: "system", content: "\(existing.content)\n\n\(instruction)")
+            return updated
+        }
+        var updated = messages
+        updated.insert(ChatMessage(role: "system", content: instruction), at: 0)
+        return updated
+    }
+
     private func performRequest(_ request: URLRequest) async throws -> (Data, URLResponse) {
         do {
             return try await session.data(for: request)
         } catch {
             throw AIClientError.networkError(error)
         }
+    }
+
+    private nonisolated func shouldRetryWithFallbackStrategy(error: AIClientError) -> Bool {
+        guard case .httpError(let statusCode, let body) = error else { return false }
+        guard statusCode == 400 || statusCode == 422 else { return false }
+
+        let normalizedBody = body.lowercased()
+        return normalizedBody.contains("response_format")
+            || normalizedBody.contains("json_schema")
+            || normalizedBody.contains("schema")
+            || normalizedBody.contains("unsupported")
     }
 
     private nonisolated func cleanJSONWrapper(_ content: String) -> String {
@@ -231,11 +369,48 @@ actor OpenAICompatibleClient: AIClientProtocol {
             cleaned = String(cleaned.dropLast(3))
         }
         cleaned = cleaned.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let start = cleaned.firstIndex(of: "{"),
-           let end = cleaned.lastIndex(of: "}") {
-            cleaned = String(cleaned[start...end])
+        if let object = extractFirstJSONObject(from: cleaned) {
+            cleaned = object
         }
         return cleaned
+    }
+
+    private nonisolated func extractFirstJSONObject(from text: String) -> String? {
+        guard let start = text.firstIndex(of: "{") else { return nil }
+
+        var depth = 0
+        var insideString = false
+        var escaped = false
+        var index = start
+
+        while index < text.endIndex {
+            let char = text[index]
+
+            if insideString {
+                if escaped {
+                    escaped = false
+                } else if char == "\\" {
+                    escaped = true
+                } else if char == "\"" {
+                    insideString = false
+                }
+            } else {
+                if char == "\"" {
+                    insideString = true
+                } else if char == "{" {
+                    depth += 1
+                } else if char == "}" {
+                    depth -= 1
+                    if depth == 0 {
+                        return String(text[start...index])
+                    }
+                }
+            }
+
+            index = text.index(after: index)
+        }
+
+        return nil
     }
 }
 

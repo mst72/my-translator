@@ -71,6 +71,7 @@ struct ExerciseSetResponse: Codable {
         let type: String
         let prompt: String
         let correct_answer: String
+        let relatedWord: String?
         let options: [String]?
         let words: [String]?
     }

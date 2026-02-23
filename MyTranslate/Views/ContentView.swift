@@ -60,7 +60,7 @@ struct ContentView: View {
                 case .exercises:
                     ExerciseSessionView(viewModel: exerciseVM, settingsVM: settingsVM, vocabularyVM: vocabularyVM)
                 case .history:
-                    HistoryListView(viewModel: historyVM, translatorVM: translatorVM)
+                    HistoryListView(viewModel: historyVM, translatorVM: translatorVM, selectedTab: $selectedItem)
                 case .settings:
                     SettingsView(viewModel: settingsVM)
                 case nil:
