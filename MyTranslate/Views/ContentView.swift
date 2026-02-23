@@ -96,6 +96,8 @@ struct ContentView: View {
         }
         .onAppear {
             settingsVM.loadSettings(modelContext: modelContext)
+            translatorVM.sourceLanguageCode = settingsVM.sourceLanguageCode
+            translatorVM.targetLanguageCode = settingsVM.targetLanguageCode
             #if DEBUG
             showDebugPanel = true
             debugLog.isEnabled = true

@@ -58,6 +58,20 @@ final class SettingsViewModel {
         try? modelContext.save()
     }
 
+    func saveLanguageDefaults(
+        sourceLanguageCode: String,
+        targetLanguageCode: String,
+        modelContext: ModelContext
+    ) {
+        self.sourceLanguageCode = sourceLanguageCode
+        self.targetLanguageCode = targetLanguageCode
+
+        let settings = getSettings(modelContext: modelContext)
+        settings.sourceLanguageCode = sourceLanguageCode
+        settings.targetLanguageCode = targetLanguageCode
+        try? modelContext.save()
+    }
+
     /// Called when user picks a different provider — auto-fills endpoint and model defaults.
     func applyProviderDefaults() {
         endpoint = provider.defaultEndpoint
