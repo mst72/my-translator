@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: build test-regression smoke release-check release-checklist
+.PHONY: build run test-regression smoke release-check release-checklist
 
 XCODEBUILD_CMD = xcodebuild \
 	-project MyTranslate.xcodeproj \
@@ -11,6 +11,9 @@ XCODEBUILD_CMD = xcodebuild \
 
 build:
 	$(XCODEBUILD_CMD) build
+
+run: build
+	open build/Build/Products/Debug/MyTranslate.app
 
 test-regression:
 	swift test --package-path tests/regression

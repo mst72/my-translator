@@ -4,6 +4,7 @@ import SwiftData
 struct HistoryListView: View {
     @Bindable var viewModel: HistoryViewModel
     @Bindable var translatorVM: TranslatorViewModel
+    @Binding var selectedTab: SidebarItem?
     @Environment(\.modelContext) private var modelContext
 
     private let languageService = LanguageService.shared
@@ -85,6 +86,7 @@ struct HistoryListView: View {
         translatorVM.sourceLanguageCode = record.sourceLanguage
         translatorVM.targetLanguageCode = record.targetLanguage
         translatorVM.currentRecord = record
+        selectedTab = .translator
     }
 }
 
