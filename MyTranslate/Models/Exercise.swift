@@ -5,6 +5,7 @@ enum ExerciseType: String, Codable, CaseIterable {
     case fillInBlank = "fill_in_blank"
     case chooseTranslation = "choose_translation"
     case composeSentence = "compose_sentence"
+    case morphologyDrill = "morphology_drill"
 }
 
 @Model
