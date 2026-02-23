@@ -29,6 +29,12 @@ xcodebuild -project MyTranslate.xcodeproj -scheme MyTranslate -configuration Deb
 - Do not commit secrets, API keys, or local environment files.
 - Prefer provider-agnostic defaults in public docs and code.
 
+## Versioning
+
+- Version policy is documented in `VERSIONING.md`.
+- You can bump locally with `./scripts/bump_version.sh [patch|minor|major]`.
+- Merges to `main` auto-bump patch/build via GitHub Actions.
+
 ## Security
 
 If you find a vulnerability, follow `SECURITY.md` instead of opening a public issue.
