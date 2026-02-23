@@ -102,7 +102,7 @@ struct ExerciseSessionView: View {
                 case .composeSentence:
                     ComposeSentenceView(exercise: exercise, viewModel: viewModel)
                 case .morphologyDrill:
-                    EmptyView()
+                    MorphologyDrillView(exercise: exercise, viewModel: viewModel)
                 }
 
                 Spacer()
