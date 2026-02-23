@@ -1,5 +1,12 @@
 import Foundation
 
+struct VocabularyCardContext {
+    let targetWord: String
+    let nativeWord: String
+    let partOfSpeech: String?
+    let contextSentence: String
+}
+
 enum AIPrompts {
     static func translationSystem(
         sourceLanguage: String,
@@ -62,26 +69,44 @@ enum AIPrompts {
     }
 
     static func exerciseGeneration(
-        words: [String],
+        cards: [VocabularyCardContext],
         sourceLanguage: String,
         targetLanguage: String
     ) -> String {
-        """
-        Generate language learning exercises for the following words: \(words.joined(separator: ", ")).
-        Languages: \(sourceLanguage) → \(targetLanguage).
+        let cardDescriptions = cards.map { card -> String in
+            var desc = "- \(card.targetWord) (\(targetLanguage)"
+            if let pos = card.partOfSpeech { desc += ", \(pos)" }
+            desc += ") = \(card.nativeWord) (\(sourceLanguage))"
+            if !card.contextSentence.isEmpty {
+                desc += "\n  Context: \"\(card.contextSentence)\""
+            }
+            return desc
+        }.joined(separator: "\n")
 
-        Create a JSON object with an "exercises" array containing exactly 3 exercises:
+        return """
+        You are a \(targetLanguage) language teacher creating morphological exercises.
 
-        1. "fill_in_blank" type: A sentence with a blank (marked as ___) where the student fills in the correct word.
-           Required fields: "type", "prompt" (the sentence with ___), "correct_answer", "options" (empty array), "words" (empty array)
+        Words to practice:
+        \(cardDescriptions)
 
-        2. "choose_translation" type: Choose the correct translation from 4 options.
-           Required fields: "type", "prompt" (the word to translate), "correct_answer", "options" (array of 4 choices including the correct one), "words" (empty array)
+        Create a JSON object with an "exercises" array. For each word create exactly 3 exercises:
 
-        3. "compose_sentence" type: Arrange words to form a correct sentence.
-           Required fields: "type", "prompt" (instruction/target meaning), "correct_answer" (the correct sentence), "words" (shuffled array of words to arrange), "options" (empty array)
+        1. "morphology_drill" type: Ask the student to produce a specific morphological form.
+           Use forms relevant to \(targetLanguage) grammar (cases, conjugations, declensions).
+           Example prompts: "What is the genitive singular of 'knyga'?", "Conjugate 'eiti' in 2nd person singular present."
+           Required fields: "type", "prompt" (the task), "correct_answer" (exact expected form),
+           "relatedWord" (the context sentence, for reference), "options" (empty array), "words" (empty array)
 
-        Make exercises natural and educational. Use common sentence patterns.
+        2. "fill_in_blank" type: Use the real context sentence with one word replaced by ___.
+           Required fields: "type", "prompt" (sentence with ___), "correct_answer" (exact word that fills the blank),
+           "relatedWord" (the original full sentence), "options" (empty array), "words" (empty array)
+
+        3. "choose_translation" type: Choose the correct \(sourceLanguage) meaning of the \(targetLanguage) word.
+           Required fields: "type", "prompt" (the \(targetLanguage) word), "correct_answer" (correct \(sourceLanguage) meaning),
+           "options" (array of 4 choices in \(sourceLanguage) including the correct one), "relatedWord" (""), "words" (empty array)
+
+        Focus on real \(targetLanguage) morphological patterns. Make exercises educational and accurate.
+        Output pure JSON only.
         """
     }
 }
