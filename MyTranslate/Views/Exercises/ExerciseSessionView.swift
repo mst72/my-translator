@@ -101,6 +101,8 @@ struct ExerciseSessionView: View {
                     ChooseTranslationView(exercise: exercise, viewModel: viewModel)
                 case .composeSentence:
                     ComposeSentenceView(exercise: exercise, viewModel: viewModel)
+                case .morphologyDrill:
+                    EmptyView()
                 }
 
                 Spacer()
