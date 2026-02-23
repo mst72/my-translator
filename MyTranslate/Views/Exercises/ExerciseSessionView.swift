@@ -47,6 +47,8 @@ struct ExerciseSessionView: View {
                     let cards = Array(vocabularyVM.dueCards.prefix(5))
                     if !cards.isEmpty {
                         generateExercises(cards: cards)
+                    } else {
+                        viewModel.error = "No due vocabulary cards. Add words from the Translator tab first."
                     }
                 }
                 .buttonStyle(.bordered)
