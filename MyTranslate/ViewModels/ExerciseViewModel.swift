@@ -73,8 +73,7 @@ final class ExerciseViewModel {
     func submitAnswer(_ answer: String, modelContext: ModelContext) {
         guard let exercise = currentExercise else { return }
         exercise.userAnswer = answer
-        exercise.isCorrect = answer.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
-            == exercise.correctAnswer.lowercased().trimmingCharacters(in: .whitespacesAndNewlines)
+        exercise.isCorrect = DiacriticService.matches(answer, expected: exercise.correctAnswer)
         exercise.completedAt = Date()
         try? modelContext.save()
     }
