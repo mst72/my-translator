@@ -51,7 +51,7 @@ MyTranslate/
   ```
 
 ## Version
-Current: `0.1.2` (set via `MARKETING_VERSION` in project.pbxproj — shown in window title and About panel).
+Current: `0.1.3` (set via `MARKETING_VERSION` in project.pbxproj — shown in window title and About panel).
 
 ## Build & Run
 ```bash
