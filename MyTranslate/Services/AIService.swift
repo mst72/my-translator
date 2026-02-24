@@ -206,7 +206,9 @@ final class AIService {
             translation: translation,
             interlinear: nil,
             morphology: nil,
-            grammar_rules: nil
+            grammar_rules: nil,
+            target_morphology: nil,
+            target_grammar_rules: nil
         )
     }
 
@@ -243,7 +245,9 @@ final class AIService {
     ) -> Bool {
         if result.interlinear?.isEmpty != false { return true }
         if includeMorphology, result.morphology?.isEmpty != false { return true }
+        if includeMorphology, result.target_morphology?.isEmpty != false { return true }
         if includeGrammar, result.grammar_rules == nil { return true }
+        if includeGrammar, result.target_grammar_rules == nil { return true }
         return false
     }
 

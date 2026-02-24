@@ -7,6 +7,7 @@ final class GrammarRule {
     var explanation: String
     var examples: String
     var relatedWords: String
+    var isTargetLanguage: Bool = false
 
     var translationRecord: TranslationRecord?
 
@@ -14,11 +15,13 @@ final class GrammarRule {
         title: String,
         explanation: String = "",
         examples: String = "",
-        relatedWords: String = ""
+        relatedWords: String = "",
+        isTargetLanguage: Bool = false
     ) {
         self.title = title
         self.explanation = explanation
         self.examples = examples
         self.relatedWords = relatedWords
+        self.isTargetLanguage = isTargetLanguage
     }
 }

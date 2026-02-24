@@ -25,14 +25,16 @@ enum AIPrompts {
         if includeMorphology {
             prompt += """
 
-            - "morphology": array of morphological analyses, each with "word", "lemma", "part_of_speech", "features" (grammatical features like case, number, tense), "translation", and "notes" (usage notes or irregularities)
+            - "morphology": array of morphological analyses of the SOURCE text, each with "word", "lemma", "part_of_speech", "features" (grammatical features like case, number, tense), "translation", and "notes" (usage notes or irregularities)
+            - "target_morphology": array of morphological analyses of the TRANSLATED text (same structure as "morphology")
             """
         }
 
         if includeGrammar {
             prompt += """
 
-            - "grammar_rules": array of relevant grammar rules encountered, each with "title", "explanation", "examples" (example sentences demonstrating the rule), and "related_words" (words from the text that use this rule)
+            - "grammar_rules": array of relevant grammar rules from the SOURCE text, each with "title", "explanation", "examples" (example sentences demonstrating the rule), and "related_words" (words from the text that use this rule)
+            - "target_grammar_rules": array of relevant grammar rules from the TRANSLATED text (same structure as "grammar_rules")
             """
         }
 
@@ -40,6 +42,7 @@ enum AIPrompts {
 
 
         Be thorough in morphological analysis. For interlinear, break down every word including articles, prepositions, and particles.
+        Provide morphology and grammar for BOTH the source text and its translation.
         Keep explanations clear and helpful for language learners.
         Output must be pure JSON only.
         Do not place explanations inside "interlinear.source" or "interlinear.translation" fields.

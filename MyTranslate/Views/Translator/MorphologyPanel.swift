@@ -4,39 +4,55 @@ import SwiftData
 struct MorphologyPanel: View {
     let record: TranslationRecord
     @State private var selectedEntry: MorphologyEntry?
+    @State private var showTarget = false
     @Environment(\.modelContext) private var modelContext
 
+    private var entries: [MorphologyEntry] {
+        record.morphologyEntries
+            .filter { $0.isTargetLanguage == showTarget }
+            .sorted { $0.word < $1.word }
+    }
+
     var body: some View {
-        let entries = record.morphologyEntries.sorted { $0.word < $1.word }
+        VStack(spacing: 0) {
+            Picker("Language", selection: $showTarget) {
+                Text("Source").tag(false)
+                Text("Translation").tag(true)
+            }
+            .pickerStyle(.segmented)
+            .frame(width: 220)
+            .padding(.vertical, 6)
+            .onChange(of: showTarget) { selectedEntry = nil }
 
-        if entries.isEmpty {
-            ContentUnavailableView(
-                "No Morphology Data",
-                systemImage: "textformat.abc",
-                description: Text("Translate a sentence to see morphological analysis")
-            )
-        } else {
-            HSplitView {
-                // Word list
-                List(entries, id: \.word, selection: $selectedEntry) { entry in
-                    VStack(alignment: .leading) {
-                        Text(entry.word)
-                            .fontWeight(.medium)
-                        Text(entry.partOfSpeech)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+            if entries.isEmpty {
+                ContentUnavailableView(
+                    "No Morphology Data",
+                    systemImage: "textformat.abc",
+                    description: Text("Translate a sentence to see morphological analysis")
+                )
+            } else {
+                HSplitView {
+                    // Word list
+                    List(entries, id: \.word, selection: $selectedEntry) { entry in
+                        VStack(alignment: .leading) {
+                            Text(entry.word)
+                                .fontWeight(.medium)
+                            Text(entry.partOfSpeech)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .tag(entry)
                     }
-                    .tag(entry)
-                }
-                .frame(minWidth: 150, maxWidth: 250)
+                    .frame(minWidth: 150, maxWidth: 250)
 
-                // Detail
-                if let entry = selectedEntry {
-                    morphologyDetail(entry)
-                } else {
-                    Text("Select a word to see details")
-                        .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    // Detail
+                    if let entry = selectedEntry {
+                        morphologyDetail(entry)
+                    } else {
+                        Text("Select a word to see details")
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
                 }
             }
         }
@@ -66,9 +82,9 @@ struct MorphologyPanel: View {
                     let card = VocabularyCard(
                         word: entry.word,
                         translation: entry.translation.isEmpty ? entry.lemma : entry.translation,
-                        context: record.sourceText,
-                        sourceLanguage: record.sourceLanguage,
-                        targetLanguage: record.targetLanguage
+                        context: entry.isTargetLanguage ? record.translatedText : record.sourceText,
+                        sourceLanguage: entry.isTargetLanguage ? record.targetLanguage : record.sourceLanguage,
+                        targetLanguage: entry.isTargetLanguage ? record.sourceLanguage : record.targetLanguage
                     )
                     card.translationRecord = record
                     modelContext.insert(card)

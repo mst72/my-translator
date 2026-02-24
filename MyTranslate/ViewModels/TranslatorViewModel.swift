@@ -117,6 +117,38 @@ final class TranslatorViewModel {
                 }
             }
 
+            // Store target morphology
+            if let items = response.target_morphology {
+                for item in items {
+                    let entry = MorphologyEntry(
+                        word: item.word ?? "",
+                        lemma: item.lemma ?? "",
+                        partOfSpeech: item.part_of_speech ?? "",
+                        morphFeatures: item.features?.stringValue ?? "",
+                        translation: item.translation ?? "",
+                        notes: item.notes ?? "",
+                        isTargetLanguage: true
+                    )
+                    entry.translationRecord = record
+                    modelContext.insert(entry)
+                }
+            }
+
+            // Store target grammar rules
+            if let items = response.target_grammar_rules {
+                for item in items {
+                    let rule = GrammarRule(
+                        title: item.title ?? "",
+                        explanation: item.explanation ?? "",
+                        examples: item.examples?.stringValue ?? "",
+                        relatedWords: item.related_words?.stringValue ?? "",
+                        isTargetLanguage: true
+                    )
+                    rule.translationRecord = record
+                    modelContext.insert(rule)
+                }
+            }
+
             try modelContext.save()
             currentRecord = record
 
