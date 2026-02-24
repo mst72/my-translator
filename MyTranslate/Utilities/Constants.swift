@@ -8,7 +8,7 @@ enum Constants {
         static let translationTemperature: Double = 0.3
         static let discussionTemperature: Double = 0.7
         static let exerciseTemperature: Double = 0.8
-        static let maxTranslationTokens = 6000
+        static let maxTranslationTokens = 8000
         static let maxDiscussionTokens = 2000
         static let maxExerciseTokens = 3000
     }

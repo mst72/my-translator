@@ -5,6 +5,8 @@ struct TranslationResponse: Codable {
     let interlinear: [InterlinearItem]?
     let morphology: [MorphologyItem]?
     let grammar_rules: [GrammarRuleItem]?
+    let target_morphology: [MorphologyItem]?
+    let target_grammar_rules: [GrammarRuleItem]?
 
     struct InterlinearItem: Codable {
         let source: String?

@@ -9,6 +9,7 @@ final class MorphologyEntry {
     var morphFeatures: String
     var translation: String
     var notes: String
+    var isTargetLanguage: Bool = false
 
     var translationRecord: TranslationRecord?
 
@@ -18,7 +19,8 @@ final class MorphologyEntry {
         partOfSpeech: String = "",
         morphFeatures: String = "",
         translation: String = "",
-        notes: String = ""
+        notes: String = "",
+        isTargetLanguage: Bool = false
     ) {
         self.word = word
         self.lemma = lemma
@@ -26,5 +28,6 @@ final class MorphologyEntry {
         self.morphFeatures = morphFeatures
         self.translation = translation
         self.notes = notes
+        self.isTargetLanguage = isTargetLanguage
     }
 }

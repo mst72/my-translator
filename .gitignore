@@ -19,5 +19,8 @@ xcuserdata/
 .idea/
 .vscode/
 
+# Build output
+dist/
+
 # AI assistants / local tooling
 .claude/
